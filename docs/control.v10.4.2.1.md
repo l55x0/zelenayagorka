@@ -1080,22 +1080,22 @@ systemctl status nginx
 
 Ниже — уже принятые решения, обязательные для дальнейшей реализации.
 
-| ID        | Дата       | Этап        | Решение                                                                                                | Статус                | Влияние              |
+| ID | Дата | Этап | Решение | Статус | Влияние |
 | --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------ | --------------------- | -------------------- | -------- |
-| `DEC-001` | 2026-10-21 | Stage 2+    | Использовать атомарные коммиты по слоям вместо одного большого коммита этапа                           | `IMPLEMENTED`         | процедура git        |
-| `DEC-002` | 2026-10-20 | Block B     | Не использовать `eslint-config-next@16` напрямую в финальной ESLint конфигурации до отдельной проверки | `IMPLEMENTED`         | lint config          |
-| `DEC-003` | 2026-10-21 | Stage 2     | `next/font/local` не принимает `subsets`                                                               | `IMPLEMENTED`         | fonts                |
-| `DEC-004` | 2026-10-21 | Stage 2     | Использовать `vitest.config.mts`                                                                       | `IMPLEMENTED`         | tests                |
-| `DEC-005` | 2026-10-21 | Stage 2     | Добавить `allowedDevOrigins` для Playwright/e2e                                                        | `IMPLEMENTED`         | dev/e2e              |
-| `DEC-006` | 2026-10-21 | Stage 2     | Принимать build-изменения `tsconfig.json` как канон                                                    | `IMPLEMENTED`         | typescript           |
-| `DEC-007` | 2026-10-21 | Stage 3     | Stage 3 реализует контракт формы/API, а не обязательный полный visual UI `/booking`                    | `APPROVED`            | scope                |
-| `DEC-008` | 2026-10-21 | Merged plan | Объединить `v10.4 FINAL` и `v10.4.1` в самодостаточный `v10.4.2 FINAL MERGED`                          | `IMPLEMENTED`         | documentation        |
-| `DEC-009` | 2026-10-21 | Stage 3     | Формат `bookingId`: `ZG-YYMMDD-XXXXXX`, honeypot: `ZG-REJECTED`                                        | `APPROVED`            | API/email/UI         |
-| `DEC-010` | 2026-10-21 | Stage 3     | Версия согласия: `2026-10-21-v1`, включается в письмо, не входит в duplicate fingerprint               | `APPROVED`            | email/legal/antispan |
-| `DEC-011` | 2026-10-21 | Stage 3     | Каноническая сериализация duplicate fingerprint через `                                                | `-разделённый payload | `APPROVED`           | antispan |
-| `DEC-012` | 2026-10-21 | Stage 3     | `components/forms` остаётся отдельной папкой для form-компонентов                                      | `APPROVED`            | structure            |
-| `DEC-013` | 2026-10-21 | Stage 5     | `middleware.ts` обязателен для www → apex canonical redirect                                           | `APPROVED`            | routing              |
-| `DEC-014` | 2026-10-21 | Stage 8     | Публичный запуск невозможен при наличии непроверенных mock-данных в production                         | `APPROVED`            | launch policy        |
+| `DEC-001` | 2026-10-21 | Stage 2+ | Использовать атомарные коммиты по слоям вместо одного большого коммита этапа | `IMPLEMENTED` | процедура git |
+| `DEC-002` | 2026-10-20 | Block B | Не использовать `eslint-config-next@16` напрямую в финальной ESLint конфигурации до отдельной проверки | `IMPLEMENTED` | lint config |
+| `DEC-003` | 2026-10-21 | Stage 2 | `next/font/local` не принимает `subsets` | `IMPLEMENTED` | fonts |
+| `DEC-004` | 2026-10-21 | Stage 2 | Использовать `vitest.config.mts` | `IMPLEMENTED` | tests |
+| `DEC-005` | 2026-10-21 | Stage 2 | Добавить `allowedDevOrigins` для Playwright/e2e | `IMPLEMENTED` | dev/e2e |
+| `DEC-006` | 2026-10-21 | Stage 2 | Принимать build-изменения `tsconfig.json` как канон | `IMPLEMENTED` | typescript |
+| `DEC-007` | 2026-10-21 | Stage 3 | Stage 3 реализует контракт формы/API, а не обязательный полный visual UI `/booking` | `APPROVED` | scope |
+| `DEC-008` | 2026-10-21 | Merged plan | Объединить `v10.4 FINAL` и `v10.4.1` в самодостаточный `v10.4.2 FINAL MERGED` | `IMPLEMENTED` | documentation |
+| `DEC-009` | 2026-10-21 | Stage 3 | Формат `bookingId`: `ZG-YYMMDD-XXXXXX`, honeypot: `ZG-REJECTED` | `APPROVED` | API/email/UI |
+| `DEC-010` | 2026-10-21 | Stage 3 | Версия согласия: `2026-10-21-v1`, включается в письмо, не входит в duplicate fingerprint | `APPROVED` | email/legal/antispan |
+| `DEC-011` | 2026-10-21 | Stage 3 | Каноническая сериализация duplicate fingerprint через `                                               |`-разделённый payload | `APPROVED` | antispan |
+| `DEC-012` | 2026-10-21 | Stage 3 | `components/forms` остаётся отдельной папкой для form-компонентов | `APPROVED` | structure |
+| `DEC-013` | 2026-10-21 | Stage 5 | `middleware.ts` обязателен для www → apex canonical redirect | `APPROVED` | routing |
+| `DEC-014` | 2026-10-21 | Stage 8 | Публичный запуск невозможен при наличии непроверенных mock-данных в production | `APPROVED` | launch policy |
 
 ---
 
@@ -1103,28 +1103,28 @@ systemctl status nginx
 
 Этот журнал заполняется до, во время и после этапов. Каждая запись должна иметь: источник, влияние, статус, действие.
 
-| ID       | Дата       | Этап      | Уточнение / вопрос                                                                        |                         Блокирует? | Статус     | Действие                                                                                           |
+| ID | Дата | Этап | Уточнение / вопрос | Блокирует? | Статус | Действие |
 | -------- | ---------- | --------- | ----------------------------------------------------------------------------------------- | ---------------------------------: | ---------- | -------------------------------------------------------------------------------------------------- | --- |
-| `CL-001` | 2026-10-21 | Stage 3   | Цены коттеджей и услуг taken from previous plan; нужно финальное подтверждение заказчиком |         Нет для dev, да для launch | `OPEN`     | использовать как provisional, не оферта                                                            |
-| `CL-002` | 2026-10-21 | Stage 8   | Точные условия возврата залога для коттеджей                                              |                      Да для launch | `OPEN`     | запросить у заказчика, внести в `/rules`                                                           |
-| `CL-003` | 2026-10-21 | Stage 8   | Залог для чана, палатки, SUP-борда                                                        |                      Да для launch | `OPEN`     | запросить, обновить services/rules                                                                 |
-| `CL-004` | 2026-10-21 | Stage 8   | Юридический текст согласия и реквизиты оператора ПДн                                      |                      Да для launch | `OPEN`     | запросить, обновить `/privacy` и consent                                                           |
-| `CL-005` | 2026-10-21 | Stage 8   | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты                                  |                      Да для launch | `OPEN`     | запросить, заменить заглушки                                                                       |
-| `CL-006` | 2026-10-21 | Stage 8   | Реальные праздничные цены и условия                                                       | Да для launch, если сезон актуален | `OPEN`     | запросить или оставить корректный текст «уточняйте у менеджера»                                    |
-| `CL-007` | 2026-10-21 | Stage 4/8 | Права на AI Hero изображения: модель, промпты, лицензия, коммерческое использование       |                      Да для launch | `OPEN`     | зафиксировать artifacts и license                                                                  |
-| `CL-008` | 2026-10-21 | Stage 7   | Фактический процесс доставки изображений в `shared/images`                                |                      Да для deploy | `OPEN`     | определить rsync/artifact/manual process                                                           |
-| `CL-009` | 2026-10-21 | Stage 5   | Next.js 16 сохраняет ли hash в redirects                                                  |    Нет для Stage 3, да для Stage 5 | `OPEN`     | тест на Stage 5, fallback `?scroll=`                                                               |
-| `CL-010` | 2026-10-21 | Stage 5   | Trailing slash behavior для старых URL                                                    |                     Да для Stage 5 | `OPEN`     | Nginx normalization или дополнительные редиректы                                                   |
-| `CL-011` | 2026-10-21 | Stage 6/7 | Точный CSP, не ломающий Next hydration, fonts, images, API                                |              Да для prod hardening | `OPEN`     | проверить на Stage 6/7                                                                             |
-| `CL-012` | 2026-10-21 | Stage 7   | Rate limit при shared IP/NAT может давать ложные 429                                      |                     Да для prod UX | `OPEN`     | мониторинг, при необходимости adjust                                                               |
-| `CL-013` | 2026-10-21 | Stage 7/8 | Попадание письма в Inbox, а не Spam/Promotions                                            |                      Да для launch | `OPEN`     | SPF/DKIM/DMARC, тест Gmail/Yandex/Mail.ru                                                          |
-| `CL-014` | 2026-10-21 | Stage 3   | Нужен ли минимальный UI `/booking` в Stage 3 для e2e dry-run                              |                                Нет | `RESOLVED` | можно сделать stub или перенести visual UI в Stage 4, но API контракт обязателен в Stage 3         |
-| `CL-015` | 2026-10-21 | Stage 3   | Как обрабатывать `additional-services` в objectIds                                        |                                Нет | `RESOLVED` | валидный objectId, не участвует в калькуляторе, менеджер уточняет стоимость                        |
-| `CL-016` | 2026-10-21 | Stage 3   | Входит ли `consentVersion` в duplicate fingerprint                                        |                                Нет | `RESOLVED` | не входит, но включается в письмо                                                                  |
-| `CL-017` | 2026-10-21 | Stage 3   | Как сериализовать boolean и arrays в fingerprint                                          |                                Нет | `RESOLVED` | `birthday ? "1" : "0"`, `sortedObjectIds.join(",")`, payload join `                                | `   |
-| `CL-018` | 2026-10-21 | Stage 3   | Можно ли логировать полный `bookingId`                                                    |                                Нет | `RESOLVED` | да, если он не содержит PII                                                                        |
-| `CL-019` | 2026-10-21 | Stage 3   | Что делать, если SMTP success, но SQLite update failed                                    |                                Нет | `RESOLVED` | возвращать success, логировать `bookkeeping_failure`, не просить повтор                            |
-| `CL-020` | 2026-10-21 | Stage 6   | Какие именно страницы обязательны для Lighthouse baseline                                 |                     Да для приёмки | `OPEN`     | минимум: `/`, `/cottages`, `/cottages/[slug]`, `/services`, `/booking`, `/guest-info`, `/contacts` |
+| `CL-001` | 2026-10-21 | Stage 3 | Цены коттеджей и услуг taken from previous plan; нужно финальное подтверждение заказчиком | Нет для dev, да для launch | `OPEN` | использовать как provisional, не оферта |
+| `CL-002` | 2026-10-21 | Stage 8 | Точные условия возврата залога для коттеджей | Да для launch | `OPEN` | запросить у заказчика, внести в `/rules` |
+| `CL-003` | 2026-10-21 | Stage 8 | Залог для чана, палатки, SUP-борда | Да для launch | `OPEN` | запросить, обновить services/rules |
+| `CL-004` | 2026-10-21 | Stage 8 | Юридический текст согласия и реквизиты оператора ПДн | Да для launch | `OPEN` | запросить, обновить `/privacy` и consent |
+| `CL-005` | 2026-10-21 | Stage 8 | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты | Да для launch | `OPEN` | запросить, заменить заглушки |
+| `CL-006` | 2026-10-21 | Stage 8 | Реальные праздничные цены и условия | Да для launch, если сезон актуален | `OPEN` | запросить или оставить корректный текст «уточняйте у менеджера» |
+| `CL-007` | 2026-10-21 | Stage 4/8 | Права на AI Hero изображения: модель, промпты, лицензия, коммерческое использование | Да для launch | `OPEN` | зафиксировать artifacts и license |
+| `CL-008` | 2026-10-21 | Stage 7 | Фактический процесс доставки изображений в `shared/images` | Да для deploy | `OPEN` | определить rsync/artifact/manual process |
+| `CL-009` | 2026-10-21 | Stage 5 | Next.js 16 сохраняет ли hash в redirects | Нет для Stage 3, да для Stage 5 | `OPEN` | тест на Stage 5, fallback `?scroll=` |
+| `CL-010` | 2026-10-21 | Stage 5 | Trailing slash behavior для старых URL | Да для Stage 5 | `OPEN` | Nginx normalization или дополнительные редиректы |
+| `CL-011` | 2026-10-21 | Stage 6/7 | Точный CSP, не ломающий Next hydration, fonts, images, API | Да для prod hardening | `OPEN` | проверить на Stage 6/7 |
+| `CL-012` | 2026-10-21 | Stage 7 | Rate limit при shared IP/NAT может давать ложные 429 | Да для prod UX | `OPEN` | мониторинг, при необходимости adjust |
+| `CL-013` | 2026-10-21 | Stage 7/8 | Попадание письма в Inbox, а не Spam/Promotions | Да для launch | `OPEN` | SPF/DKIM/DMARC, тест Gmail/Yandex/Mail.ru |
+| `CL-014` | 2026-10-21 | Stage 3 | Нужен ли минимальный UI `/booking` в Stage 3 для e2e dry-run | Нет | `RESOLVED` | можно сделать stub или перенести visual UI в Stage 4, но API контракт обязателен в Stage 3 |
+| `CL-015` | 2026-10-21 | Stage 3 | Как обрабатывать `additional-services` в objectIds | Нет | `RESOLVED` | валидный objectId, не участвует в калькуляторе, менеджер уточняет стоимость |
+| `CL-016` | 2026-10-21 | Stage 3 | Входит ли `consentVersion` в duplicate fingerprint | Нет | `RESOLVED` | не входит, но включается в письмо |
+| `CL-017` | 2026-10-21 | Stage 3 | Как сериализовать boolean и arrays в fingerprint | Нет | `RESOLVED` | `birthday ? "1" : "0"`, `sortedObjectIds.join(",")`, payload join `                               |` |
+| `CL-018` | 2026-10-21 | Stage 3 | Можно ли логировать полный `bookingId` | Нет | `RESOLVED` | да, если он не содержит PII |
+| `CL-019` | 2026-10-21 | Stage 3 | Что делать, если SMTP success, но SQLite update failed | Нет | `RESOLVED` | возвращать success, логировать `bookkeeping_failure`, не просить повтор |
+| `CL-020` | 2026-10-21 | Stage 6 | Какие именно страницы обязательны для Lighthouse baseline | Да для приёмки | `OPEN` | минимум: `/`, `/cottages`, `/cottages/[slug]`, `/services`, `/booking`, `/guest-info`, `/contacts` |
 
 ---
 

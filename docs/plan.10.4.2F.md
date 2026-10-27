@@ -4375,10 +4375,7 @@ DUPLICATE_TTL_MS > DUPLICATE_PENDING_TTL_MS
 В коде нужен общий timeout:
 
 ```ts
-await Promise.race([
-  transporter.sendMail(mailOptions),
-  timeout(SMTP_TOTAL_TIMEOUT_MS),
-]);
+await Promise.race([transporter.sendMail(mailOptions), timeout(SMTP_TOTAL_TIMEOUT_MS)]);
 ```
 
 ### 11.3 Retries
