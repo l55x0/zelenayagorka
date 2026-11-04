@@ -25,7 +25,7 @@ export function maskPhoneForLog(phone: string): string {
 
   const national = normalized.slice(2);
 
-  return `+7 ${national.slice(0, 3)} ***-**- ${national.slice(-2)}`.replace(" -", "-");
+  return `+7 ${national.slice(0, 3)} ***-**-${national.slice(-2)}`;
 }
 
 function sanitizeEvent(event: string): string {
