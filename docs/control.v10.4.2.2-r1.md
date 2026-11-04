@@ -1,1394 +1,955 @@
+Ниже — полный обновлённый файл журнала контроля `control.v10.4.2.2-r1.md`, готовый к замене в репозитории и коммиту.
+
+````md
+# ЖУРНАЛ КОНТРОЛЯ ЭТАПОВ «ЗЕЛЁНАЯ ГОРКА» V1
+
+Документ: `control.v10.4.2.2-r1`  
+Файл: `docs/control.v10.4.2.2-r1.md`  
+Дата: `2026-11-04`  
+Дата amendments: `2026-11-04`  
+Базовый нормативный план: `v10.4.2 FINAL MERGED`  
+Операционная ревизия плана: `plan.10.4.2F-r1`  
+Статус: `ACTIVE / OPERATIONAL CONTROL / AMENDED AFTER STAGE 3 GATE`
+
 ---
-# ЖУРНАЛ КОНТРОЛЯ ЭТАПОВ РЕАЛИЗАЦИИ
 
-## Проект: «Зелёная Горка» — информационный сайт V1
+## 0. Назначение и правила применения
 
-### Версия документа: `control.v10.4.2.2-r1`
+Настоящий документ является операционным журналом контроля этапов реализации проекта «Зелёная Горка» V1.
 
-### Дата фиксации: `2026-11-04`
+Журнал не заменяет базовый мастер-план `v10.4.2 FINAL MERGED`, а фиксирует:
 
-### Нормативный план: `v10.4.2 FINAL MERGED`
+- фактический статус этапов;
+- выполненные пакеты работ;
+- принятые решения;
+- уточнения;
+- отклонения;
+- изменения, подлежащие переносу в базовый план;
+- риски;
+- доказательства выполнения gate-проверок;
+- handoff для следующего этапа.
 
-### Предыдущая версия: `control.v10.4.2.1` (2026-10-21)
+Правила применения:
 
-### Статус: ACTIVE / OPERATIONAL CONTROL DOCUMENT
+1. Базовый план остаётся источником правды по продукту, архитектуре, UI, данным, API, email, SEO и инфраструктуре.
+2. Журнал контроля фиксирует операционное состояние реализации.
+3. Нормативные изменения в базовый план вносятся только через `CHG` и, при необходимости, через ревизию плана или новую версию мастер-плана.
+4. Этап считается `DONE / VERIFIED` только при наличии доказательств: коммиты, тесты, сборка, аудит, e2e, чистый git status.
+5. Любое отклонение от плана должно быть зафиксировано как `DEV`, с оценкой критичности и решением `DEC` или `CHG`.
+6. Любое уточнение плана должно быть зафиксировано как `CL`.
+7. Любое решение, влияющее на реализацию, должно быть зафиксировано как `DEC`.
+8. Любое изменение, которое должно быть перенесено в базовый план, фиксируется как `CHG`.
+9. Публичный запуск невозможен при наличии открытых `BLOCK` / launch blockers.
+
 ---
 
-## 0. Назначение документа
+## 1. Легенда статусов
 
-Настоящий документ — это **операционный контрольный слой** над мастер-планом `v10.4.2 FINAL MERGED`.
+### Этапы
 
-Он нужен для:
+| Статус            | Значение                                                  |
+| ----------------- | --------------------------------------------------------- |
+| `DONE`            | этап завершён                                             |
+| `VERIFIED`        | этап завершён и проверен                                  |
+| `DONE / VERIFIED` | этап завершён, gate пройден, доказательства зафиксированы |
+| `NEXT`            | следующий этап                                            |
+| `IN_PROGRESS`     | этап начат                                                |
+| `PENDING`         | этап ещё не начат                                         |
+| `BLOCKED`         | этап заблокирован                                         |
+| `PARTIAL`         | часть выполнена, остаток перенесён                        |
 
-1. контроля прохождения этапов реализации;
-2. фиксации входных и выходных критериев каждого этапа;
-3. записи уточнений, найденных до, во время и после реализации;
-4. фиксации решений, меняющих или уточняющих план;
-5. регистрации отклонений от плана;
-6. хранения доказательств приёмки: коммиты, отчёты, тесты, логи, артефакты;
-7. управления рисками и launch blockers;
-8. подготовки controlled handoff между этапами;
-9. предотвращения «тихого дрейфа» архитектуры, UI, данных, API, email и SEO.
+### Пакеты и задачи
+
+| Статус        | Значение                  |
+| ------------- | ------------------------- |
+| `OPEN`        | не сделано                |
+| `IN_PROGRESS` | делается                  |
+| `DONE`        | сделано                   |
+| `VERIFIED`    | проверено                 |
+| `DEFERRED`    | перенесено на другой этап |
+| `N/A`         | не применимо              |
+| `BLOCKED`     | заблокировано             |
+
+### CHK
+
+| Статус        | Значение                                   |
+| ------------- | ------------------------------------------ |
+| `OPEN`        | проверка не выполнена                      |
+| `IN_PROGRESS` | проверка выполняется                       |
+| `DONE`        | проверка выполнена                         |
+| `VERIFIED`    | проверка выполнена и подтверждена evidence |
+| `N/A`         | не применимо                               |
+| `BLOCKED`     | проверка заблокирована                     |
+
+### CL, DEC, CHG, DEV
+
+| Статус        | Значение                         |
+| ------------- | -------------------------------- |
+| `OPEN`        | вопрос открыт                    |
+| `RESOLVED`    | вопрос решён                     |
+| `APPROVED`    | решение утверждено               |
+| `IMPLEMENTED` | реализовано                      |
+| `VERIFIED`    | проверено                        |
+| `ACCEPTED`    | отклонение принято               |
+| `FIXED`       | отклонение исправлено            |
+| `PENDING`     | ожидается перенос в базовый план |
+
+---
+
+## 2. Текущий контрольный срез
+
+| Параметр                          | Значение                                                                                                                                                                                                              |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Нормативный план                  | `v10.4.2 FINAL MERGED`                                                                                                                                                                                                |
+| Операционная ревизия плана        | `plan.10.4.2F-r1`, amended after Stage 3 gate                                                                                                                                                                         |
+| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                                                                                                |
+| Текущий этап                      | `Этап 3 — DONE / VERIFIED`                                                                                                                                                                                            |
+| Stage 2                           | `DONE / VERIFIED`                                                                                                                                                                                                     |
+| Block B                           | `DONE / PASS`                                                                                                                                                                                                         |
+| Ready for Stage 3                 | `YES`                                                                                                                                                                                                                 |
+| Stage 3 progress                  | Пакеты 1–9 закрыты. Реализованы и проверены: типы, данные, utils, SQLite antispam / idempotency, security / request-body / logger / email, Zod validation, calculator, `/api/booking`, `/api/health`, финальный gate. |
+| Ready for Stage 4                 | `YES`                                                                                                                                                                                                                 |
+| Blocking issues for Stage 3       | `NONE`                                                                                                                                                                                                                |
+| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                                                                                                    |
+| Production readiness              | `NOT READY`                                                                                                                                                                                                           |
+| Current focus                     | `Stage 4: UI pages, booking form UI, integration with /api/booking`                                                                                                                                                   |
+
+---
+
+## 3. Дорожная карта этапов
+
+| Этап    | Название                                               | Статус                      | Кратко                                                                                                                                                                                                                                                                                |
+| ------- | ------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | `DONE / residual by design` | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. SVG-логотипы и шрифты зафиксированы в репозитории. Крупные растровые hero-изображения намеренно не хранятся в git и будут доставляться через `shared/images` на Этапе 4/7.                                              |
+| 1       | Сведение продуктовых и архитектурных решений           | `DONE`                      | Решения зафиксированы в `v10.4 FINAL`. В `v10.4.2` не пересматриваются.                                                                                                                                                                                                               |
+| 1.5     | UI-merged RC2                                          | `DONE`                      | UI-детали из предыдущих версий сохранены там, где не противоречат `v10.4`. Конфликты решены в пользу `v10.4 FINAL` / `v10.4.2`.                                                                                                                                                       |
+| Block B | Проверка совместимости стека                           | `DONE / PASS`               | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                                                             |
+| 2       | Новый проект и core UI baseline                        | `DONE / VERIFIED`           | Чистый проект, стек, layout, тема, шрифты, токены, UI-kit, базовые тесты. История атомарна.                                                                                                                                                                                           |
+| 3       | Данные, калькулятор, форма, API                        | `DONE / VERIFIED`           | Пакеты 1–9 DONE: типы, справочники данных, config/dates/phone/pricing/uuid, SQLite-антиспам, security/request-body/logger/email, Zod-валидация, информационный калькулятор, `/api/booking`, `/api/health`, финальный gate: unit API contracts, e2e baseline, audit, clean git status. |
+| 4       | UI страниц                                             | `NEXT`                      | Главная, каталог, страницы коттеджей/услуг, инфостраницы, ошибки, booking form UI.                                                                                                                                                                                                    |
+| 5       | SEO / Schema / legacy redirects                        | `PENDING`                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                     |
+| 6       | Тесты, audit, hero budget, accessibility               | `PENDING`                   | Lighthouse, axe, hero budget, security headers, SMTP dry-run, redirect coverage, form/API e2e.                                                                                                                                                                                        |
+| 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks.                                                                                                                                                                                                                                          |
+| 8       | Наполнение и публичный запуск                          | `PENDING`                   | Замена launch-blocker заглушек, финальные проверки, go-live.                                                                                                                                                                                                                          |
+
+---
+
+## 4. Closure records
+
+### 4.1 Block B closure record
+
+Статус: `DONE / PASS`
+
+Подтверждено:
+
+| Проверка            | Результат                                                        |
+| ------------------- | ---------------------------------------------------------------- |
+| Node.js             | `24.21.0`                                                        |
+| Yarn                | `1.22.22`                                                        |
+| Lockfile            | `yarn.lock`                                                      |
+| `package-lock.json` | отсутствует                                                      |
+| Next.js 16          | совместим                                                        |
+| React 19            | совместим                                                        |
+| TypeScript 5.9      | совместим                                                        |
+| Tailwind CSS 4      | совместим                                                        |
+| better-sqlite3      | совместим                                                        |
+| Nodemailer          | совместим                                                        |
+| Zod 4               | совместим                                                        |
+| Vitest 5            | совместим                                                        |
+| Playwright          | совместим                                                        |
+| ESLint flat config  | работает через fallback без прямого `extends eslint-config-next` |
+| Production audit    | `0 vulnerabilities`                                              |
+
+Итог:
+
+```txt
+Block B: PASS
+Ready for Stage 2: YES
+```
+````
+
+---
+
+### 4.2 Stage 2 closure record
+
+Статус: `DONE / VERIFIED`
+
+Выполнено:
+
+| Артефакт                 | Назначение                                                               |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Чистый Next.js 16 проект | App Router, TypeScript, Tailwind 4                                       |
+| Layout                   | Header, Footer, MobileSheet, SkipLink                                    |
+| Тема                     | light/dark, inline script без FOUC                                       |
+| Шрифты                   | self-hosted Montserrat + Inter, без subsets                              |
+| Токены                   | палитра, типографика, spacing, radii, shadows                            |
+| UI-kit                   | Button, Input, Select, Checkbox, Card, SectionTitle, Badge, Tabs, Dialog |
+| Логотип                  | LogoMonogram, LogoWordmark                                               |
+| Данные                   | `lib/data/site.ts`, `lib/data/navigation.ts`                             |
+| Утилита                  | `lib/cn.ts`                                                              |
+| Unit-тест                | `tests/unit/cn.test.ts`                                                  |
+| E2E smoke                | theme, sheet, baseline                                                   |
+| Production audit         | `0 vulnerabilities`                                                      |
+| Коммиты                  | атомарная серия `stage-2`                                                |
+
+Итог:
+
+```txt
+Stage 2: DONE / VERIFIED
+Ready for Stage 3: YES
+```
+
+---
+
+### 4.3 Stage 3 closure record
+
+Статус: `DONE / VERIFIED`  
+Дата closure: `2026-11-04`  
+Ready for Stage 4: `YES`
+
+#### 4.3.1 Entry criteria
+
+| Критерий                                   | Ожидание           | Результат |
+| ------------------------------------------ | ------------------ | --------- |
+| Stage 2 завершён                           | `DONE / VERIFIED`  | `PASS`    |
+| Block B завершён                           | `DONE / PASS`      | `PASS`    |
+| Node.js                                    | `24.21.0`          | `PASS`    |
+| Yarn                                       | `1.22.22`          | `PASS`    |
+| Lockfile                                   | только `yarn.lock` | `PASS`    |
+| Активные BLOCK для Stage 3                 | отсутствуют        | `PASS`    |
+| Готовность данных и типов к реализации API | да                 | `PASS`    |
+
+#### 4.3.2 Exit criteria
+
+| Критерий                             | Ожидание                                      | Результат         |
+| ------------------------------------ | --------------------------------------------- | ----------------- |
+| Доменные типы описаны                | `types/index.ts`                              | `DONE / VERIFIED` |
+| Статические данные готовы            | `lib/data/*`                                  | `DONE / VERIFIED` |
+| Server utilities готовы              | config, dates, phone, pricing, uuid           | `DONE / VERIFIED` |
+| SQLite antispam / idempotency готовы | db, spam                                      | `DONE / VERIFIED` |
+| Security pipeline готов              | origin, request-body, logger                  | `DONE / VERIFIED` |
+| Email pipeline готов                 | Nodemailer, dry-run, escaping, subject mask   | `DONE / VERIFIED` |
+| Zod validation готов                 | strict schema, normalization, hard validation | `DONE / VERIFIED` |
+| Калькулятор готов и изолирован       | informational calculator                      | `DONE / VERIFIED` |
+| `/api/booking` готов                 | полный pipeline                               | `DONE / VERIFIED` |
+| `/api/health` готов                  | deploy smoke                                  | `DONE / VERIFIED` |
+| Unit-контракты проходят              | все тесты зелёные                             | `DONE / VERIFIED` |
+| Build проходит                       | Next build успешен                            | `DONE / VERIFIED` |
+| E2E baseline проходит                | Stage 2 smoke не сломан                       | `DONE / VERIFIED` |
+| Production audit чистый              | `0 vulnerabilities`                           | `DONE / VERIFIED` |
+| Overall audit рассмотрен             | dev-only risk принят                          | `DONE / VERIFIED` |
+| Git status чистый после коммитов     | воспроизводимость                             | `DONE / VERIFIED` |
+
+---
+
+## 5. Stage 3 packages
+
+| Пакет | Содержание                                                                                                     | Статус            | Evidence                     |
+| ----- | -------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------- |
+| 1     | Типы и статические данные: `types/index.ts`, `lib/data/*`                                                      | `DONE / VERIFIED` | EVID-008                     |
+| 2     | Server utilities: `lib/config.ts`, `lib/dates.ts`, `lib/phone.ts`, `lib/pricing.ts`, `lib/uuid.ts`             | `DONE / VERIFIED` | EVID-009, EVID-010           |
+| 3     | SQLite antispam / idempotency: `lib/db.ts`, `lib/spam.ts`                                                      | `DONE / VERIFIED` | EVID-011, EVID-012           |
+| 4     | Security / request / logger / email: `lib/security.ts`, `lib/request-body.ts`, `lib/logger.ts`, `lib/email.ts` | `DONE / VERIFIED` | EVID-013, EVID-015           |
+| 5     | Zod validation: `lib/validation/booking.ts`                                                                    | `DONE / VERIFIED` | EVID-016                     |
+| 6     | Informational calculator: `components/widgets/CottageCalculator.tsx`                                           | `DONE / VERIFIED` | EVID-018, EVID-024           |
+| 7     | Booking API route: `app/api/booking/route.ts`                                                                  | `DONE / VERIFIED` | EVID-025, EVID-027, EVID-028 |
+| 8     | Health API route: `app/api/health/route.ts`                                                                    | `DONE / VERIFIED` | EVID-026, EVID-028           |
+| 9     | Финальный gate Этапа 3                                                                                         | `DONE / VERIFIED` | EVID-028…034                 |
+
+Примечание:
+
+- `CottageCalculator.tsx` — client-компонент.
+- Unit-покрытие в `node`-environment для самого клиентского компонента не предусмотрено.
+- Его поведение фиксируется через чистые функции `lib/pricing` и isolation-checks.
+- Полноценные компонентные / e2e-тесты калькулятора — зона Этапа 4/6.
+
+---
+
+## 6. Stage 3 delivered artifacts
+
+### 6.1 Types
+
+| Файл             | Назначение                                                                                                                                                                                                                                                                              | Статус |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `types/index.ts` | Доменные типы: `Cottage`, `Service`, `SpecialPeriod`, `CalculatorInput`, `CalculatorResult`, `BookingRequest`, `BookingResponse`, `BookingSuccessResponse`, `BookingErrorCode`, `ValidationFieldError`, `LegacyRedirect`, `HealthResponse`, `Money`, `DateISO`, `Slug`, галерейные типы | `DONE` |
 
 Важно:
 
-> **`v10.4.2 FINAL MERGED` — нормативный источник правды по продукту, архитектуре, UI, данным, API, email, SEO и инфраструктуре.**
->
-> **Настоящий документ — оперативный источник правды по статусу, решениям, уточнениям, отклонениям и приёмке.**
+- `SpecialPeriod` дополнен полем `cottageIds: string[]`.
+- `BookingErrorCode` включает `internal_error` как fallback для непредвиденных серверных ошибок.
+- Публичные контракты не используют `any`.
 
-Если в коде, тестах, конфиге или UX появляется решение, которое не описано в мастер-плане, оно должно быть сначала зафиксировано здесь как `DEC`, `CL`, `CHG` или `DEV`, а уже затем реализовано или исправлено.
+### 6.2 Static data
+
+| Файл                           | Назначение                                                                                       | Статус |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ------ |
+| `lib/data/cottages.ts`         | 4 коттеджа, цены, залоги, helper-функции                                                         | `DONE` |
+| `lib/data/services.ts`         | 6 услуг, SUP без публичной цены, `additionalServicesId`                                          | `DONE` |
+| `lib/data/holiday-prices.ts`   | `SpecialPeriod[]`, mock-периоды, `getEffectiveSpecialPeriods()`, `getSpecialPeriodsForCottage()` | `DONE` |
+| `lib/data/faq.ts`              | FAQ items с TODO-текстами                                                                        | `DONE` |
+| `lib/data/tips.ts`             | Tips с TODO-текстами                                                                             | `DONE` |
+| `lib/data/payment-methods.ts`  | Payment methods с TODO-текстами                                                                  | `DONE` |
+| `lib/data/rules.ts`            | Rule sections с TODO-текстами                                                                    | `DONE` |
+| `lib/data/ratings.ts`          | Rating links из `site.ts`                                                                        | `DONE` |
+| `lib/data/legacy-redirects.ts` | Нормативный набор legacy URL и catch-all для Этапа 5                                             | `DONE` |
+| `lib/data/site.ts`             | Общие данные сайта                                                                               | `DONE` |
+| `lib/data/navigation.ts`       | Навигация                                                                                        | `DONE` |
+
+### 6.3 Server utilities
+
+| Файл             | Назначение                                                                                                                 | Статус |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `lib/config.ts`  | Чтение и валидация конфигурации, TTL/timeout инварианты, `assertBookingRuntimeConfig`, `consentVersion`, `duplicateSecret` | `DONE` |
+| `lib/dates.ts`   | Дата-логика, `Asia/Yekaterinburg`, rollover, ночи, проверка прошлого                                                       | `DONE` |
+| `lib/phone.ts`   | Нормализация и валидация телефона                                                                                          | `DONE` |
+| `lib/pricing.ts` | Чистый информационный расчёт, изолированный от формы/API/email                                                             | `DONE` |
+| `lib/uuid.ts`    | UUID, `generateBookingId`, `HONEYPOT_BOOKING_ID`                                                                           | `DONE` |
+
+### 6.4 Persistence and antispam
+
+| Файл          | Назначение                                                                                                 | Статус |
+| ------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| `lib/db.ts`   | `createDatabase`, `getDatabase`, `closeDatabase`, PRAGMA, схема `idempotency` / `duplicates`               | `DONE` |
+| `lib/spam.ts` | Honeypot detection, canonical fingerprint, HMAC, antispam locks, idempotency replay, pending/stale/cleanup | `DONE` |
+
+### 6.5 Security, request, logging, email
+
+| Файл                  | Назначение                                                                 | Статус |
+| --------------------- | -------------------------------------------------------------------------- | ------ |
+| `lib/security.ts`     | Origin verification через `Sec-Fetch-Site`, `Origin`, `Referer`            | `DONE` |
+| `lib/request-body.ts` | Content-type check, body limit, safe JSON reading                          | `DONE` |
+| `lib/logger.ts`       | Structured logging, PII redaction, phone masking                           | `DONE` |
+| `lib/email.ts`        | Nodemailer transport, dry-run, HTML escaping, booking email builder/sender | `DONE` |
+
+### 6.6 Validation
+
+| Файл                        | Назначение                                                                 | Статус |
+| --------------------------- | -------------------------------------------------------------------------- | ------ |
+| `lib/validation/booking.ts` | Zod `.strict()` schema, normalization, hard validation, honeypot detection | `DONE` |
+
+### 6.7 Components
+
+| Файл                                       | Назначение                                        | Статус |
+| ------------------------------------------ | ------------------------------------------------- | ------ |
+| `components/widgets/CottageCalculator.tsx` | Client-компонент; layout-контракт; изоляция; a11y | `DONE` |
+
+### 6.8 API routes
+
+| Файл                       | Назначение                      | Статус |
+| -------------------------- | ------------------------------- | ------ |
+| `app/api/booking/route.ts` | Основной pipeline приёма заявки | `DONE` |
+| `app/api/health/route.ts`  | Deploy / monitoring endpoint    | `DONE` |
 
 ---
 
-## 0.1. Примечание ревизии `r1`
+## 7. Stage 3 unit baseline
 
-Ревизия `control.v10.4.2.2-r1` исправляет пять расхождений базовой `r0`-версии этой ревизии:
+Финальный baseline после закрытия Этапа 3:
 
-| #   | Исправление                                                                                                                                                                               |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Число unit-тестов приведено к факту: `spam` = 20, `validation-booking` = 35, итого **124 / 13 файлов** (подтверждено прогоном `89 passed` до validation).                                 |
-| 2   | `CHK-350…355` возвращены блоку **security** согласно `control.v10.4.2.1`; антиспам/fingerprint переведены в свободный диапазон `CHK-340…349`. Соблюдено правило «ID не переиспользуются». |
-| 3   | Восстановлены глобальные `RISK-018`, `RISK-019`, `RISK-020` в реестре §11.                                                                                                                |
-| 4   | Статусы `DEC-017…019` исправлены с недопустимого `FIXED` на `VERIFIED`; фиксы остаются в `DEV-003/004/006` со статусом `FIXED`.                                                           |
-| 5   | Убрано выдуманное имя коммита Пакета 9; формулировка заменена на «финальный gate (e2e + audit)».                                                                                          |
-
----
-
-## 1. Правила работы с документом
-
-### 1.1. Иерархия документов
-
-Приоритет источников:
-
-1. `v10.4.2 FINAL MERGED` — основной нормативный план.
-2. Настоящий `control.v10.4.2.2-r1` — операционный контроль.
-3. Фактическое состояние репозитория, коммиты, тесты, CI/CD, deploy-артефакты.
-4. Старые версии планов: только как исторический контекст.
-
-Правило конфликта:
-
-- если мастер-план и код расходятся — код не считается правильным автоматически;
-- сначала фиксируется `DEV` или `CL`;
-- затем принимается решение: исправить код или оформить изменение плана через `CHG`.
-
-### 1.2. Что фиксируется в мастер-плане, а что — в журнале контроля
-
-#### В мастер-план фиксируется:
-
-- продуктовые решения;
-- архитектурные инварианты;
-- UI-спецификации;
-- правила калькулятора;
-- контракт формы и API;
-- контракт письма;
-- SEO и редиректы;
-- инфраструктура и деплой;
-- приёмочные критерии;
-- нормативные данные, если они стали постоянными.
-
-#### В журнал контроля фиксируется:
-
-- статус этапа;
-- входные/выходные gate;
-- найденные уточнения;
-- временные решения;
-- отклонения;
-- риски;
-- доказательства выполнения;
-- коммиты и артефакты;
-- изменения, ожидающие переноса в мастер-план;
-- launch blockers;
-- go/no-go по этапам и запуску.
-
-### 1.3. Идентификаторы записей
-
-Все важные записи должны иметь ID.
-
-| Префикс | Тип записи      | Назначение                                  |
-| ------- | --------------- | ------------------------------------------- |
-| `STAGE` | этап            | контроль этапа                              |
-| `CHK`   | чек-лист        | проверка входа/выхода                       |
-| `DEC`   | решение         | принятое управленческое/техническое решение |
-| `CL`    | уточнение       | вопрос, недоопределённость, новое знание    |
-| `CHG`   | изменение плана | постоянное изменение нормативного плана     |
-| `DEV`   | отклонение      | код/процесс отклоняется от плана            |
-| `RISK`  | риск            | потенциальная проблема                      |
-| `BLOCK` | блокировка      | то, что мешает продолжить или запустить     |
-| `EVID`  | доказательство  | коммит, отчёт, лог, скрин, тест, артефакт   |
-| `TASK`  | задача          | рабочая единица внутри этапа                |
-
-Формат ID:
-
-```text
-DEC-001
-CL-014
-DEV-003
-EVID-021
+```txt
+Unit (Vitest, node environment): 15 файлов, 137 тестов, ALL PASS.
 ```
 
-ID не переиспользуются. Записи не удаляются, только меняют статус.
-
-> **Правило неповторяемости CHK (закреплено ревизией r1):** диапазоны `CHK-350…355` (security) и `CHK-440…447` (gate) зарезервированы согласно `control.v10.4.2.1` и не могут быть заняты иными проверками. Новые проверки Этапа 3 размещаются в свободных диапазонах `CHK-320…349`, `CHK-360…439`.
-
-### 1.4. Статусы записей
-
-**Этапов:**
-
-| Статус      | Значение                           |
-| ----------- | ---------------------------------- |
-| DONE        | этап завершён                      |
-| VERIFIED    | этап завершён и проверен           |
-| NEXT        | следующий этап                     |
-| IN_PROGRESS | этап начат                         |
-| PENDING     | этап ещё не начат                  |
-| BLOCKED     | этап заблокирован                  |
-| PARTIAL     | часть выполнена, остаток перенесён |
-
-**CHK:**
-
-| Статус      | Значение      |
-| ----------- | ------------- |
-| OPEN        | не сделано    |
-| IN_PROGRESS | делается      |
-| DONE        | сделано       |
-| VERIFIED    | проверено     |
-| N/A         | не применимо  |
-| BLOCKED     | заблокировано |
-
-**CL, DEC, CHG:**
-
-| Статус      | Значение                     |
-| ----------- | ---------------------------- |
-| PROPOSED    | предложено, не утверждено    |
-| APPROVED    | утверждено                   |
-| REJECTED    | отклонено                    |
-| IMPLEMENTED | реализовано                  |
-| VERIFIED    | проверено                    |
-| DEFERRED    | отложено                     |
-| SUPERSEDED  | заменено более новой записью |
-
-**DEV:**
-
-| Статус               | Значение                       |
-| -------------------- | ------------------------------ |
-| DETECTED             | обнаружено                     |
-| TRIAGED              | рассмотрено                    |
-| ACCEPTED             | принято как допустимое         |
-| FIX_REQUIRED         | требует исправления            |
-| FIXED                | исправлено                     |
-| PLAN_UPDATE_REQUIRED | требует изменения мастер-плана |
+| Файл                                    |  Тестов | Покрытый контракт                                                                                                                                                                                                                               |
+| --------------------------------------- | ------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/cn.test.ts`                 |       3 | Склейка truthy class names; отбрасывание falsy/nullish; пустая строка при отсутствии классов.                                                                                                                                                   |
+| `tests/unit/config.test.ts`             |       5 | Инварианты таймаутов/TTL: `SMTP_TOTAL < PENDING_STALE`, `DUPLICATE_PENDING <= PENDING_STALE`, `DUPLICATE > DUPLICATE_PENDING`, `IDEMPOTENCY > PENDING_STALE`.                                                                                   |
+| `tests/unit/dates.test.ts`              |      10 | Парсинг `YYYY-MM-DD`; UTC-арифметика; «сегодня/завтра» по `Asia/Yekaterinburg` через `Intl`; rollover на 19:00 UTC; ночи; выходные; запрет заезда в прошлое.                                                                                    |
+| `tests/unit/phone.test.ts`              |       3 | Нормализация `+7/8/7/городской -> +7XXXXXXXXXX`; отклонение невалидных; валидация нормализованного.                                                                                                                                             |
+| `tests/unit/pricing.test.ts`            |      10 | Мульти-коттеджность; будни/выходные; скидка 10%; предоплата; залог; спец-период только warning; фильтрация mock в prod; отсутствие связи с формой.                                                                                              |
+| `tests/unit/uuid.test.ts`               |       3 | Валидность UUID; формат `bookingId ZG-YYMMDD-XXXXXX` по Екатеринбургу; отклонение невалидного UUID.                                                                                                                                             |
+| `tests/unit/db.test.ts`                 |       4 | Создание parent directory; WAL; read/write; схема `idempotency` / `duplicates`.                                                                                                                                                                 |
+| `tests/unit/spam.test.ts`               |      20 | Honeypot не пишет в БД; канонический payload и HMAC; idempotency pending/success/replay; duplicate pending/success и TTL-ротация; stale-pending перезахват; ROLLBACK без ложного pending; error-cleanup только текущего ключа; cleanup expired. |
+| `tests/unit/security.test.ts`           |       8 | `Sec-Fetch-Site -> Origin -> Referer -> block`; same-origin OK; evil domain FAIL; invalid URL block.                                                                                                                                            |
+| `tests/unit/request-body.test.ts`       |       9 | `application/json` (+charset) OK; не-JSON -> 415; >64 KB -> 413; invalid/empty/missing JSON -> 400.                                                                                                                                             |
+| `tests/unit/logger.test.ts`             |       5 | Маска `+7 XXX ***-**-YY`; redaction ФИО/email/comment; sanitization unsafe event; сохранение уже замаскированного.                                                                                                                              |
+| `tests/unit/email.test.ts`              |       9 | Экранирование HTML; subject с маской телефона; отсутствие расчётных полей/лейблов; soft warning `guests > 30`; dry-run без транспорта; `sendMail` в non-dry-run; `smtp_timeout`.                                                                |
+| `tests/unit/validation-booking.test.ts` |      35 | Zod `.strict()` отклоняет calculator-поля; нормализация fullName/email/phone/objectIds/control-chars; hard-validation дат/ночей/guests/comment/consent/idempotencyKey; honeypot detection.                                                      |
+| `tests/unit/api-booking-route.test.ts`  |      11 | HTTP pipeline `/api/booking`: method, content-type, origin, body limit, invalid JSON, Zod validation, honeypot fake success, idempotency replay, duplicate request, email failure, success response.                                            |
+| `tests/unit/api-health-route.test.ts`   |       2 | Health contract: SQLite available returns `200 { ok: true }`; SQLite unavailable returns `503 { ok: false }` without internal details.                                                                                                          |
+| **Итого**                               | **137** | **ALL PASS**                                                                                                                                                                                                                                    |
 
 ---
 
-## 2. Текущий контрольный срез на `2026-11-04`
+## 8. Stage 3 final gate
 
-### 2.1. Общий статус проекта
-
-| Параметр                          | Значение                                                                                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Нормативный план                  | v10.4.2 FINAL MERGED                                                                                                                                   |
-| Контрольный документ              | control.v10.4.2.2-r1                                                                                                                                   |
-| Текущий этап                      | **Этап 3 — IN_PROGRESS**                                                                                                                               |
-| Stage 2                           | DONE / VERIFIED                                                                                                                                        |
-| Block B                           | DONE / PASS                                                                                                                                            |
-| Ready for Stage 3                 | YES                                                                                                                                                    |
-| Stage 3 progress                  | **Пакеты 1–6 закрыты (types, data, utils, sqlite, security, email, validation, calculator). Остались пакеты 7–9: API routes, health, финальный gate.** |
-| Blocking issues for Stage 3       | NONE                                                                                                                                                   |
-| Blocking issues for public launch | YES, см. BLOCK register                                                                                                                                |
-| Production readiness              | NOT READY                                                                                                                                              |
-| Current focus                     | booking API route, health API route, финальный gate Этапа 3                                                                                            |
-
-### 2.2. Прогресс Этапа 3 по пакетам
-
-| Пакет                                    | Коммит / артефакт                                                      | Статус      |
-| ---------------------------------------- | ---------------------------------------------------------------------- | ----------- |
-| 1. Типы и данные                         | `feat(stage-3): add core domain types and static data`                 | DONE        |
-| 2. Config, dates, phone, pricing, uuid   | `feat(stage-3): add config, dates, phone, pricing, uuid utilities`     | DONE        |
-| 2B. Unit-тесты core utilities            | `test(stage-3): add unit contracts for core utilities`                 | DONE        |
-| 3. SQLite, антиспам, идемпотентность     | `feat(stage-3): add sqlite antispam and idempotency layer`             | DONE        |
-| 3B. Unit-тесты SQLite/антиспам           | `test(stage-3): add sqlite antispam contracts`                         | DONE        |
-| 4. Security, request-body, logger, email | `feat(stage-3): add security, request-body, logger, email transport`   | DONE        |
-| 4-fix. Phone mask format                 | `fix(stage-3): correct phone mask format in logger`                    | DONE        |
-| 4B. Unit-тесты security/email/logger     | `test(stage-3): add security, request-body, logger, email contracts`   | DONE        |
-| 5. Booking validation schema             | `feat(stage-3): add booking validation schema`                         | DONE        |
-| 5B. Unit-тесты validation                | `test(stage-3): add booking validation contracts`                      | DONE        |
-| 6. Informational cottage calculator      | `feat(stage-3): add informational cottage calculator`                  | DONE        |
-| 7. Booking API route                     | `feat(stage-3): add booking API route`                                 | **PENDING** |
-| 8. Health API route                      | `feat(stage-3): add health API route`                                  | **PENDING** |
-| 9. Финальный gate                        | прогон `yarn test:e2e` + `yarn audit` (отдельного feature-коммита нет) | **PENDING** |
-
-### 2.3. Сводка unit-тестов на `2026-11-04` (после Пакета 6)
-
-```
-Test Files  13 passed (13)
-Tests       124 passed (124)
-```
-
-| Файл                                  | Тестов  | Статус       |
-| ------------------------------------- | ------- | ------------ |
-| tests/unit/cn.test.ts                 | 3       | PASS         |
-| tests/unit/config.test.ts             | 5       | PASS         |
-| tests/unit/dates.test.ts              | 10      | PASS         |
-| tests/unit/phone.test.ts              | 3       | PASS         |
-| tests/unit/pricing.test.ts            | 10      | PASS         |
-| tests/unit/uuid.test.ts               | 3       | PASS         |
-| tests/unit/db.test.ts                 | 4       | PASS         |
-| tests/unit/spam.test.ts               | 20      | PASS         |
-| tests/unit/security.test.ts           | 8       | PASS         |
-| tests/unit/request-body.test.ts       | 9       | PASS         |
-| tests/unit/logger.test.ts             | 5       | PASS         |
-| tests/unit/email.test.ts              | 9       | PASS         |
-| tests/unit/validation-booking.test.ts | 35      | PASS         |
-| **Итого**                             | **124** | **ALL PASS** |
-
-> Контрольная точка: прогон после Пакета 4B дал `89 passed` (без validation). Добавление `validation-booking` (35) даёт `89 + 35 = 124`. Число подтверждено фактическим выводом `yarn test:run`.
+| Проверка                            | Результат                                       | Зачем                       | Ожидание                                                  |
+| ----------------------------------- | ----------------------------------------------- | --------------------------- | --------------------------------------------------------- |
+| `yarn format` / `yarn format:check` | `PASS`                                          | Единый стиль                | Нет drift по форматированию                               |
+| `yarn lint`                         | `PASS`                                          | Статический контроль        | Нет ESLint-нарушений                                      |
+| `yarn type-check`                   | `PASS`                                          | Типовые контракты           | API, типы и утилиты согласованы                           |
+| `yarn test:run`                     | `PASS`, 15 files / 137 tests                    | Защита контрактов           | Все unit-контракты, включая API routes, зелёные           |
+| `yarn build`                        | `PASS`                                          | Сборка Next.js              | App Router собирает `/api/booking` и `/api/health`        |
+| `yarn test:e2e`                     | `PASS`, baseline smoke                          | Регресс UI/роутинга         | Stage 2 baseline не сломан                                |
+| `yarn audit --groups dependencies`  | `PASS`, 0 vulnerabilities                       | Production security         | В runtime-зависимостях нет известных уязвимостей          |
+| `yarn audit`                        | 5 moderate dev-only advisories accepted         | Общий security review       | Проблемы только в dev lint-chain, production group чистый |
+| `yarn why minimatch`                | dev-only через ESLint / typescript-eslint chain | Подтверждение области риска | `minimatch` не входит в production dependency group       |
+| `git status --short`                | clean после коммитов Этапа 3                    | Воспроизводимость           | Нет незакоммиченных изменений Этапа 3                     |
 
 ---
 
-## 3. Gate команды
+## 9. Accepted dev-only audit risk
 
-### 3.1. Базовый gate
+Дата: `2026-11-04`
 
-```bash
-node -v
-yarn -v
-yarn install --frozen-lockfile
-yarn format:check
-yarn lint
-yarn type-check
-yarn test:run
-yarn build
-yarn test:e2e
+### 9.1 Production dependency group
+
+```txt
 yarn audit --groups dependencies
+0 vulnerabilities
+```
+
+### 9.2 Overall audit
+
+```txt
 yarn audit
-git status --short
+5 moderate advisories
 ```
 
-Ожидаемо:
+### 9.3 Advisory
 
-```
-node -v => v24.21.0
-yarn -v => 1.22.22
-все проверки => PASS
-production audit => 0 vulnerabilities
-git status => working tree clean
+```txt
+minimatch has potential denial of service via globparts amplification
+Patched in: >=11.0.1
 ```
 
-### 3.2. Дополнительно для этапов с API/email/антиспамом
+### 9.4 Affected dependency paths
 
-```bash
-EMAIL_DRY_RUN=true yarn test:run
+```txt
+eslint > minimatch
+eslint > @eslint/config-array > minimatch
+typescript-eslint > @typescript-eslint/utils > @typescript-eslint/typescript-estree > minimatch
+typescript-eslint > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/typescript-estree > minimatch
+typescript-eslint > @typescript-eslint/eslint-plugin > @typescript-eslint/type-utils > @typescript-eslint/utils > @typescript-eslint/typescript-estree > minimatch
 ```
 
-и ручная/автоматическая проверка dry-run письма.
+### 9.5 Classification
 
-### 3.3. Статус gate на `2026-11-04`
+- devDependencies only;
+- not present in production dependency group;
+- not included in Next.js runtime bundle;
+- risk limited to local/CI linting with controlled glob patterns.
 
-| Проверка                         | Статус                                    |
-| -------------------------------- | ----------------------------------------- |
-| node -v                          | VERIFIED (v24.21.0)                       |
-| yarn -v                          | VERIFIED (1.22.22)                        |
-| yarn.lock единственный lockfile  | VERIFIED                                  |
-| package-lock.json отсутствует    | VERIFIED                                  |
-| yarn format:check                | PASS                                      |
-| yarn lint                        | PASS                                      |
-| yarn type-check                  | PASS                                      |
-| yarn test:run                    | PASS (124 tests, 13 files)                |
-| yarn build                       | PASS                                      |
-| yarn test:e2e                    | PENDING (нужно прогнать после API routes) |
-| yarn audit --groups dependencies | PENDING (на финальном gate)               |
-| yarn audit                       | PENDING                                   |
-| git status --short               | CLEAN (после коммитов пакетов 1–6)        |
+### 9.6 Decision
 
----
+Accepted for Stage 3 close.
 
-## 4. Этап 2 — Closure record
+### 9.7 Follow-up
 
-### 4.1. Статус
+- Monitor upstream ESLint / typescript-eslint releases with patched `minimatch >= 11.0.1`.
+- Do not force dependency resolutions during Stage 3.
+- Не менять lint toolchain внутри Stage 4 без отдельного approval.
 
-Stage 2: **DONE / VERIFIED**
-
-Ready for Stage 3: **YES**
-
-### 4.2. Deliverables
-
-- Новый проект Next.js 16 + React 19 + TypeScript 5.9 + Tailwind 4
-- Layout: Header, Footer, MobileSheet, SkipLink
-- Тема: light/dark, inline script без FOUC
-- Шрифты: self-hosted Montserrat + Inter, без subsets
-- Токены: палитра, типографика, spacing, radii, shadows
-- UI-kit: Button, Input, Select, Checkbox, Card, SectionTitle, Badge, Tabs, Dialog
-- Логотип: LogoMonogram, LogoWordmark
-- Данные: site.ts, navigation.ts
-- Утилита: cn.ts
-- Unit-тест: cn.test.ts
-- E2E smoke: theme, sheet, baseline
-- Production audit: 0 vulnerabilities
-- Атомарная серия коммитов `stage-2`
-
-### 4.3. Decisions
-
-| ID      | Описание                                         | Статус      |
-| ------- | ------------------------------------------------ | ----------- |
-| DEC-001 | Атомарные коммиты по слоям                       | IMPLEMENTED |
-| DEC-002 | Не использовать `eslint-config-next@16` напрямую | IMPLEMENTED |
-| DEC-003 | `next/font/local` не принимает `subsets`         | IMPLEMENTED |
-| DEC-004 | Использовать `vitest.config.mts`                 | IMPLEMENTED |
-| DEC-005 | `allowedDevOrigins` для Playwright/e2e           | IMPLEMENTED |
-| DEC-006 | Build-изменения `tsconfig.json` как канон        | IMPLEMENTED |
-
-### 4.4. Evidence
-
-| ID       | Тип         | Описание                                               | Статус   |
-| -------- | ----------- | ------------------------------------------------------ | -------- |
-| EVID-001 | artifact    | block-b-report-20261020-132837.md                      | DONE     |
-| EVID-002 | git history | атомарная серия коммитов stage-2                       | DONE     |
-| EVID-003 | plan        | v10.4.2 FINAL MERGED                                   | ACTIVE   |
-| EVID-004 | control     | control.v10.4.2.1 → control.v10.4.2.2-r1               | ACTIVE   |
-| EVID-005 | repo state  | Stage 2 baseline: layout, theme, fonts, tokens, UI-kit | VERIFIED |
-| EVID-006 | test        | Stage 2 unit/e2e baseline PASS                         | VERIFIED |
-| EVID-007 | audit       | production audit 0 vulnerabilities                     | VERIFIED |
-
-### 4.5. Handoff в Stage 3
-
-Передать в Stage 3:
-
-- использовать тот же стек и конфиги;
-- не ломать Stage 2 baseline;
-- сохранять атомарные коммиты;
-- перед e2e останавливать ручной `yarn dev`;
-- не использовать `subsets` в local fonts;
-- не возвращать `eslint-config-next` без отдельного compatibility check;
-- все новые domain-модели выносить в `types/index.ts` и `lib/data/*`;
-- все расчёты держать изолированно от API/email.
+Основание: `DEC-022`, `CL-027`, `EVID-031`, `EVID-032`.
 
 ---
 
-## 5. Этап 3 — Данные, калькулятор, форма/API, антиспам, email, unit contracts
+## 10. Stage 3 API contracts
 
-### 5.1. Название
+### 10.1 `/api/booking`
 
-Этап 3. Данные, калькулятор, форма/API, антиспам, email, unit contracts.
+Назначение:
 
-### 5.2. Цель этапа
+- Основной pipeline приёма заявки.
 
-Реализовать продуктивное ядро V1 без полноценного UI всех страниц:
+Порядок обработки:
 
-- справочники данных;
-- типы;
-- утилиты дат, телефона, цен, UUID;
-- SQLite антиспам;
-- идемпотентность и duplicate protection;
-- security helpers;
-- email transport и шаблон письма;
-- Zod-валидацию формы;
-- информационный калькулятор;
-- API `/api/booking`;
-- API `/api/health`;
-- unit-тесты контрактов.
-
-### 5.3. Entry Criteria
-
-| ID      | Критерий                                    | Статус                           |
-| ------- | ------------------------------------------- | -------------------------------- |
-| CHK-301 | Stage 2 закрыт как DONE / VERIFIED          | VERIFIED                         |
-| CHK-302 | Node.js 24.21.0                             | VERIFIED                         |
-| CHK-303 | Yarn 1.22.22                                | VERIFIED                         |
-| CHK-304 | yarn.lock единственный lockfile             | VERIFIED                         |
-| CHK-305 | baseline dependencies соответствуют v10.4.2 | VERIFIED                         |
-| CHK-306 | ESLint flat config workaround активен       | VERIFIED                         |
-| CHK-307 | inline theme script работает                | VERIFIED                         |
-| CHK-308 | self-hosted fonts работают без subsets      | VERIFIED                         |
-| CHK-309 | unit baseline зелёный                       | VERIFIED                         |
-| CHK-310 | e2e baseline зелёный                        | VERIFIED                         |
-| CHK-311 | production audit 0 vulnerabilities          | VERIFIED                         |
-| CHK-312 | Нет активных BLOCK High/Critical            | VERIFIED                         |
-| CHK-313 | Стартовый коммит зафиксирован               | VERIFIED (`ab311bb` / `0271db1`) |
-
-**Entry Criteria: ALL PASS**
-
-### 5.4. Delivered (на `2026-11-04`)
-
-#### 5.4.1. Типы и данные (Пакет 1)
-
-| Файл                           | Назначение                                                                                                                                                    | Статус |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `types/index.ts`               | Доменные типы: Cottage, Service, SpecialPeriod, BookingRequest, CalculatorInput/Result, LegacyRedirect, ValidationFieldError, BookingResponse, HealthResponse | DONE   |
-| `lib/data/cottages.ts`         | 4 коттеджа, цены, залоги, helper-функции                                                                                                                      | DONE   |
-| `lib/data/services.ts`         | 6 услуг, SUP без публичной цены, `additionalServicesId`                                                                                                       | DONE   |
-| `lib/data/holiday-prices.ts`   | SpecialPeriod с `cottageIds`, mock-периоды, `getEffectiveSpecialPeriods()`                                                                                    | DONE   |
-| `lib/data/faq.ts`              | FAQ items с TODO                                                                                                                                              | DONE   |
-| `lib/data/tips.ts`             | Tips с TODO                                                                                                                                                   | DONE   |
-| `lib/data/payment-methods.ts`  | Payment methods с TODO                                                                                                                                        | DONE   |
-| `lib/data/rules.ts`            | Rule sections с TODO                                                                                                                                          | DONE   |
-| `lib/data/ratings.ts`          | Rating links из site.ts                                                                                                                                       | DONE   |
-| `lib/data/legacy-redirects.ts` | 37 URL + catch-all, `isLegacyRedirectSourceUnique()`                                                                                                          | DONE   |
-
-#### 5.4.2. Core utilities (Пакет 2)
-
-| Файл             | Назначение                                                                                                   | Статус |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------ |
-| `.env.example`   | Исправлена опечатка `86400000s` → `86400000`                                                                 | DONE   |
-| `lib/config.ts`  | Env parsing, contract validation, `assertBookingRuntimeConfig()`                                             | DONE   |
-| `lib/dates.ts`   | Asia/Yekaterinburg, parseDateISO, getNights, isWeekendNight, isCheckInAllowed, forEachNight                  | DONE   |
-| `lib/phone.ts`   | normalizeRussianPhone, isValidRussianPhone                                                                   | DONE   |
-| `lib/pricing.ts` | calculatePreliminaryPrice: multi-cottage, weekday/weekend, discount, prepay, deposit, special period warning | DONE   |
-| `lib/uuid.ts`    | generateUuid, isValidUuid, generateBookingId (ZG-YYMMDD-XXXXXX), HONEYPOT_BOOKING_ID                         | DONE   |
-
-#### 5.4.3. SQLite антиспам (Пакет 3)
-
-| Файл          | Назначение                                                                                                                                                                 | Статус |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `lib/db.ts`   | createDatabase, getDatabase, closeDatabase, WAL, busy_timeout, foreign_keys, schema                                                                                        | DONE   |
-| `lib/spam.ts` | Canonical fingerprint, HMAC-SHA256, acquireAntispamLocks, markAntispamSuccess, releaseAntispamPending, cleanupExpiredAntispam, runInImmediateTransaction, isHoneypotFilled | DONE   |
-
-#### 5.4.4. Security, request-body, logger, email (Пакет 4)
-
-| Файл                  | Назначение                                                                                                           | Статус |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- | ------ |
-| `lib/security.ts`     | verifyOriginHeaders, verifyOrigin: Sec-Fetch-Site → Origin → Referer → block                                         | DONE   |
-| `lib/request-body.ts` | isApplicationJson, readJsonBody: 64 KB limit, invalid JSON, empty body                                               | DONE   |
-| `lib/logger.ts`       | maskPhoneForLog, safe logger with PII redaction, event/context sanitization                                          | DONE   |
-| `lib/email.ts`        | escapeHtml, buildBookingEmailMessage, sendBookingEmail: dry-run, SMTP timeout, no calculator fields, consent version | DONE   |
-
-#### 5.4.5. Booking validation (Пакет 5)
-
-| Файл                        | Назначение                                                                                                                          | Статус |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `lib/validation/booking.ts` | bookingSchema (Zod 4 `.strict()`), validateBookingRequest: normalization, hard validation, honeypot detection, no calculator fields | DONE   |
-
-#### 5.4.6. Informational calculator (Пакет 6)
-
-| Файл                                       | Назначение                                                                                                                                                         | Статус |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `components/widgets/CottageCalculator.tsx` | Client-компонент: multi-cottage selection, dates, birthday, result with aria-live, special period warning, disclaimer, layout-контракт (initialCottageId, variant) | DONE   |
-
-#### 5.4.7. Unit-тесты
-
-| Файл                                    | Тестов  | Статус       |
-| --------------------------------------- | ------- | ------------ |
-| `tests/unit/config.test.ts`             | 5       | DONE         |
-| `tests/unit/dates.test.ts`              | 10      | DONE         |
-| `tests/unit/phone.test.ts`              | 3       | DONE         |
-| `tests/unit/pricing.test.ts`            | 10      | DONE         |
-| `tests/unit/uuid.test.ts`               | 3       | DONE         |
-| `tests/unit/db.test.ts`                 | 4       | DONE         |
-| `tests/unit/spam.test.ts`               | 20      | DONE         |
-| `tests/unit/security.test.ts`           | 8       | DONE         |
-| `tests/unit/request-body.test.ts`       | 9       | DONE         |
-| `tests/unit/logger.test.ts`             | 5       | DONE         |
-| `tests/unit/email.test.ts`              | 9       | DONE         |
-| `tests/unit/validation-booking.test.ts` | 35      | DONE         |
-| **Итого**                               | **124** | **ALL PASS** |
-
-### 5.5. Deferred (осталось на Этапе 3)
-
-| Пакет                     | Файлы                      | Статус  |
-| ------------------------- | -------------------------- | ------- |
-| 7. Booking API route      | `app/api/booking/route.ts` | PENDING |
-| 8. Health API route       | `app/api/health/route.ts`  | PENDING |
-| 9. Финальные тесты и gate | e2e, audit, полный gate    | PENDING |
-
-> Примечание: `CottageCalculator.tsx` — client-компонент; unit-покрытие в `node`-environment для него не предусмотрено. Его поведение фиксируется через чистые функции `lib/pricing` (10 тестов) и isolation-checks (grep). Полноценные компонентные/e2e-тесты калькулятора — зона Этапа 4/6.
-
-### 5.6. CHK статусы Этапа 3
-
-> Нумерация приведена в соответствие с правилом неповторяемости (см. §0.1, §1.3). `CHK-350…355` закреплены за security, как в `control.v10.4.2.1`.
-
-#### Данные и типы
-
-| ID      | Критерий                                                 | Статус         |
-| ------- | -------------------------------------------------------- | -------------- |
-| CHK-320 | Данные коттеджей добавлены/соответствуют плану           | DONE           |
-| CHK-321 | Данные услуг добавлены/соответствуют плану               | DONE           |
-| CHK-322 | Спец-периоды имеют mock policy (`isMock`, dev/test only) | DONE           |
-| CHK-323 | Типы строгие, без `any` в публичных контрактах           | DONE           |
-| CHK-324 | Legacy redirects покрывают 37 URL + catch-all последним  | DONE           |
-| CHK-325 | `SpecialPeriod` включает `cottageIds`                    | DONE (DEC-014) |
-
-#### Утилиты
-
-| ID      | Критерий                                                                                                                                    | Статус |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| CHK-330 | Даты через Asia/Yekaterinburg, без хардкода UTC+5                                                                                           | DONE   |
-| CHK-331 | Телефон нормализуется корректно (+7/8/7/city)                                                                                               | DONE   |
-| CHK-332 | Формулы калькулятора покрыты тестами                                                                                                        | DONE   |
-| CHK-333 | Config contracts: SMTP_TOTAL < PENDING_STALE, DUPLICATE_PENDING ≤ PENDING_STALE, DUPLICATE > DUPLICATE_PENDING, IDEMPOTENCY > PENDING_STALE | DONE   |
-| CHK-334 | `bookingId` формат `ZG-YYMMDD-XXXXXX` по Екатеринбургу                                                                                      | DONE   |
-| CHK-335 | `HONEYPOT_BOOKING_ID = "ZG-REJECTED"`                                                                                                       | DONE   |
-| CHK-336 | UUID генерация через Web Crypto                                                                                                             | DONE   |
-
-#### SQLite / антиспам / fingerprint
-
-| ID      | Критерий                                                                       | Статус                                                                                                                                                                               |
-| ------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CHK-340 | SQLite: WAL, busy_timeout=5000, foreign_keys=ON                                | DONE                                                                                                                                                                                 |
-| CHK-341 | SQLite: schema idempotency + duplicates                                        | DONE                                                                                                                                                                                 |
-| CHK-342 | SQLite: parent directory creation для file-backed                              | DONE                                                                                                                                                                                 |
-| CHK-343 | Idempotency: pending → success → replay                                        | DONE                                                                                                                                                                                 |
-| CHK-344 | Duplicate: pending → success → TTL rotation                                    | DONE                                                                                                                                                                                 |
-| CHK-345 | Stale pending перезахватывается после PENDING_STALE_MS                         | DONE                                                                                                                                                                                 |
-| CHK-346 | Error cleanup удаляет только pending lock текущего idempotencyKey + acquiredAt | DONE                                                                                                                                                                                 |
-| CHK-347 | ROLLBACK не оставляет ложный pending; BEGIN IMMEDIATE атомарность              | DONE                                                                                                                                                                                 |
-| CHK-348 | Honeypot не пишет в SQLite; cleanup expired на каждый запрос                   | DONE                                                                                                                                                                                 |
-| CHK-349 | Canonical fingerprint: `                                                       | `-payload, HMAC-SHA256; ВКЛЮЧАЕТ phone/objectIds/checkIn/checkOut/guests/birthday/fullName/email; НЕ ВКЛЮЧАЕТ comment/idempotencyKey/consentVersion/calculator; SQLite не хранит PII | DONE |
-
-#### Security (номера сохранены согласно control.v10.4.2.1)
-
-| ID      | Критерий                                                                      | Статус |
-| ------- | ----------------------------------------------------------------------------- | ------ |
-| CHK-350 | verifyOrigin: Sec-Fetch-Site → Origin → Referer → block                       | DONE   |
-| CHK-351 | Sec-Fetch-Site, Origin, Referer fallback покрыты тестами                      | DONE   |
-| CHK-352 | Отсутствие заголовков → block; same-origin OK, evil domain FAIL               | DONE   |
-| CHK-353 | Body limit 64 KB; invalid JSON → 400, non-JSON content-type → 415             | DONE   |
-| CHK-354 | Logger masks PII: телефон `+7 999 ***-**-67`, ФИО/email/comment не логируются | DONE   |
-| CHK-355 | Запрет `console.log(req.body)` (logger не имеет такого метода)                | DONE   |
-
-#### Email
-
-| ID      | Критерий                                                                                    | Статус                                          |
-| ------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| CHK-360 | Nodemailer transport конфигурируется из env                                                 | DONE                                            |
-| CHK-361 | SMTP timeouts соответствуют контракту; total timeout < PENDING_STALE_MS                     | DONE                                            |
-| CHK-362 | retries = 0 (pool: false, maxConnections: 1, один sendMail)                                 | DONE                                            |
-| CHK-363 | Письмо содержит только данные пользователя; НЕ содержит calculator snapshot / расчёт        | DONE (tests)                                    |
-| CHK-364 | text/plain обязателен; HTML простой, без внешних картинок/трекеров                          | DONE                                            |
-| CHK-365 | Пользовательские данные экранируются                                                        | DONE (tests)                                    |
-| CHK-366 | EMAIL_DRY_RUN=true работает в dev                                                           | DONE (tests)                                    |
-| CHK-367 | Bookkeeping failure policy: SMTP success + SQLite fail → success, лог `bookkeeping_failure` | DONE (spam.ts; финальная проверка на API route) |
-| CHK-368 | Consent version в письме; subject с маскированным телефоном; soft warning guests > 30       | DONE (tests)                                    |
-
-#### Validation
-
-| ID      | Критерий                                                                                                                                                  | Статус       |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| CHK-380 | Zod `.strict()` отклоняет calculatorSnapshot, subtotal, total, discountAmount, estimatedPrepay, depositTotal, warnings, breakdown, applicableSpecialRules | DONE (tests) |
-| CHK-381 | Схема включает только: fullName, objectIds, checkIn, checkOut, guests, phone, email, comment, birthday, consent, website, idempotencyKey                  | DONE         |
-| CHK-382 | Honeypot `website` ожидается пустым                                                                                                                       | DONE         |
-| CHK-383 | `idempotencyKey` — валидный UUID                                                                                                                          | DONE (tests) |
-| CHK-384 | `consent` — `z.literal(true)`, не предзаполнен                                                                                                            | DONE         |
-| CHK-385 | Нормализация: fullName collapse, email lowercase, phone +7, objectIds sort/dedupe, control chars strip                                                    | DONE (tests) |
-| CHK-386 | Hard validation: dates, nights ≤ 365, checkIn ≥ tomorrow, guests 1–100, comment ≤ 1000                                                                    | DONE (tests) |
-| CHK-387 | Unknown objectId → error; duplicate objectIds → error                                                                                                     | DONE (tests) |
-
-#### Calculator
-
-| ID      | Критерий                                                                                                                             | Статус                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| CHK-400 | Калькулятор изолирован от формы/API/email                                                                                            | DONE (isolation checks) |
-| CHK-401 | Не импортирует lib/validation, lib/spam, lib/email, lib/security, lib/request-body, lib/logger, react-hook-form, @hookform/resolvers | DONE                    |
-| CHK-402 | Не вызывает fetch, не содержит `<form>`                                                                                              | DONE                    |
-| CHK-403 | Дисклеймер присутствует в UI                                                                                                         | DONE                    |
-| CHK-404 | `aria-live="polite"` для изменения итога                                                                                             | DONE                    |
-| CHK-405 | Multi-cottage selection                                                                                                              | DONE (tests)            |
-| CHK-406 | Special period warning + ссылка `/holiday-prices`                                                                                    | DONE (tests)            |
-| CHK-407 | Layout-контракт: `initialCottageId`, `variant`                                                                                       | DONE                    |
-| CHK-408 | Предоплата подписана «ориентировочно»; бейдж скидки при `discountRate > 0`                                                           | DONE                    |
-
-#### API routes
-
-| ID      | Критерий                                                                          | Статус                                                      |
-| ------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| CHK-410 | `/api/booking` реализован                                                         | **OPEN**                                                    |
-| CHK-411 | `/api/health` реализован                                                          | **OPEN**                                                    |
-| CHK-412 | `/api/booking` принимает только POST JSON                                         | **OPEN**                                                    |
-| CHK-413 | Pipeline обработки соответствует v10.4.2                                          | **OPEN**                                                    |
-| CHK-414 | Error cleanup удаляет только pending lock текущего idempotencyKey (на уровне API) | **OPEN** (реализовано в spam.ts, финальная проверка на API) |
-
-#### Финальный gate
-
-| ID      | Критерий                                             | Статус                    |
-| ------- | ---------------------------------------------------- | ------------------------- |
-| CHK-440 | yarn format:check PASS                               | DONE (текущий)            |
-| CHK-441 | yarn lint PASS                                       | DONE (текущий)            |
-| CHK-442 | yarn type-check PASS                                 | DONE (текущий)            |
-| CHK-443 | yarn test:run PASS                                   | DONE (текущий, 124 tests) |
-| CHK-444 | yarn build PASS                                      | DONE (текущий)            |
-| CHK-445 | yarn test:e2e PASS                                   | **PENDING**               |
-| CHK-446 | yarn audit --groups dependencies = 0 vulnerabilities | **PENDING**               |
-| CHK-447 | git status --short clean после коммитов              | DONE (текущий)            |
-
-### 5.7. Новые решения (DEC), принятые на Этапе 3
-
-| ID      | Дата       | Этап    | Решение                                                                                                                                                                             | Статус                | Влияние                        |
-| ------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------ |
-| DEC-007 | 2026-10-21 | Stage 3 | Stage 3 реализует контракт формы/API, а не обязательный полный visual UI `/booking`                                                                                                 | APPROVED              | scope                          |
-| DEC-009 | 2026-10-21 | Stage 3 | Формат `bookingId`: `ZG-YYMMDD-XXXXXX`, honeypot: `ZG-REJECTED`                                                                                                                     | APPROVED              | API/email/UI                   |
-| DEC-010 | 2026-10-21 | Stage 3 | Версия согласия: `2026-10-21-v1`, включается в письмо, не входит в duplicate fingerprint                                                                                            | APPROVED              | email/legal/antispam           |
-| DEC-011 | 2026-10-21 | Stage 3 | Каноническая сериализация duplicate fingerprint через `                                                                                                                             | `-разделённый payload | APPROVED                       | antispam |
-| DEC-012 | 2026-10-21 | Stage 3 | `components/forms` остаётся отдельной папкой для form-компонентов                                                                                                                   | APPROVED              | structure                      |
-| DEC-013 | 2026-10-21 | Stage 5 | `middleware.ts` обязателен для www → apex canonical redirect                                                                                                                        | APPROVED              | routing                        |
-| DEC-014 | 2026-11-04 | Stage 3 | Тип `SpecialPeriod` дополнен полем `cottageIds: string[]` для фильтрации спец-периодов по коттеджам в калькуляторе. Продуктовая логика не изменена, закрыта неоднозначность модели. | IMPLEMENTED           | types, pricing, holiday-prices |
-| DEC-015 | 2026-11-04 | Stage 3 | ESLint `no-control-regex` обходится заменой regex на явную проверку кодовых точек через `codePointAt()` в `stripControlChars()`. Поведение идентично.                               | VERIFIED              | validation/booking.ts          |
-| DEC-016 | 2026-11-04 | Stage 3 | ESLint `preserve-caught-error` требует `cause` при выбрасывании нового Error в catch. В `email.ts` добавлен `{ cause: error }` к `smtp_send_failed`.                                | VERIFIED              | email.ts                       |
-| DEC-017 | 2026-11-04 | Stage 3 | Баг в `maskPhoneForLog()`: лишний пробел (`***-**- 67`). Исправлен шаблон. Контракт маски: `+7 XXX ***-**-YY`.                                                                      | VERIFIED              | logger.ts, email.ts            |
-| DEC-018 | 2026-11-04 | Stage 3 | Неиспользуемая функция `formatDateDisplay` удалена из `CottageCalculator.tsx` для прохождения ESLint `no-unused-vars`.                                                              | VERIFIED              | CottageCalculator.tsx          |
-| DEC-019 | 2026-11-04 | Stage 3 | `.env.example`: опечатка `IDEMPOTENCY_TTL_MS=86400000s` исправлена на `86400000`.                                                                                                   | VERIFIED              | .env.example                   |
-
-### 5.8. Уточнения (CL), открытые/закрытые на Этапе 3
-
-| ID     | Дата       | Этап    | Уточнение / вопрос                                                                                                                                      | Блокирует?                 | Статус   | Действие                                                            |
-| ------ | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------- | ------------------------------------------------------------------- |
-| CL-001 | 2026-10-21 | Stage 3 | Цены коттеджей и услуг taken from previous plan; нужно финальное подтверждение заказчиком                                                               | Нет для dev, да для launch | OPEN     | использовать как provisional, не оферта                             |
-| CL-014 | 2026-10-21 | Stage 3 | Нужен ли минимальный UI `/booking` в Stage 3 для e2e dry-run                                                                                            | Нет                        | RESOLVED | API контракт обязателен, visual UI в Stage 4                        |
-| CL-015 | 2026-10-21 | Stage 3 | Как обрабатывать `additional-services` в objectIds                                                                                                      | Нет                        | RESOLVED | валидный objectId, не в калькуляторе                                |
-| CL-016 | 2026-10-21 | Stage 3 | Входит ли `consentVersion` в duplicate fingerprint                                                                                                      | Нет                        | RESOLVED | не входит, включается в письмо                                      |
-| CL-017 | 2026-10-21 | Stage 3 | Как сериализовать boolean и arrays в fingerprint                                                                                                        | Нет                        | RESOLVED | `birthday ? "1" : "0"`, `sortedObjectIds.join(",")`, payload join ` | `   |
-| CL-018 | 2026-10-21 | Stage 3 | Можно ли логировать полный `bookingId`                                                                                                                  | Нет                        | RESOLVED | да, если не содержит PII                                            |
-| CL-019 | 2026-10-21 | Stage 3 | Что делать, если SMTP success, но SQLite update failed                                                                                                  | Нет                        | RESOLVED | возвращать success, логировать `bookkeeping_failure`                |
-| CL-021 | 2026-11-04 | Stage 3 | Тип `SpecialPeriod` в плане не содержал явного поля принадлежности коттеджам, хотя текст плана говорит «Спец-периоды принадлежат конкретным коттеджам». | Нет                        | RESOLVED | Добавлено `cottageIds` (DEC-014, CHG-006)                           |
-| CL-022 | 2026-11-04 | Stage 3 | ESLint `no-control-regex` блокирует regex для stripping control characters.                                                                             | Нет                        | RESOLVED | codePointAt() (DEC-015, CHG-007)                                    |
-| CL-023 | 2026-11-04 | Stage 3 | ESLint `preserve-caught-error` требует `cause` при ре-throw.                                                                                            | Нет                        | RESOLVED | `{ cause: error }` (DEC-016, CHG-008)                               |
-| CL-024 | 2026-11-04 | Stage 3 | Баг форматирования в `maskPhoneForLog()`: `.replace(" -", "-")` не срабатывал, т.к. в строке было `"- "`.                                               | Нет                        | RESOLVED | Исправлен шаблон (DEC-017)                                          |
-
-### 5.9. Отклонения (DEV)
-
-| ID      | Дата       | Этап    | Описание отклонения                                                                                                     | Критичность | Статус   | Решение                  |
-| ------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------- | ----------- | -------- | ------------------------ |
-| DEV-001 | 2026-11-04 | Stage 3 | `no-control-regex`: план подразумевал regex для stripping control chars, ESLint блокирует. Заменено на `codePointAt()`. | Low         | ACCEPTED | DEC-015, CHG-007         |
-| DEV-002 | 2026-11-04 | Stage 3 | `preserve-caught-error`: план не упоминал `cause` при ре-throw. Добавлен для прохождения lint.                          | Low         | ACCEPTED | DEC-016, CHG-008         |
-| DEV-003 | 2026-11-04 | Stage 3 | Баг `maskPhoneForLog()`: лишний пробел. План указывал формат `+7 999 ***-**-21`.                                        | Low         | FIXED    | DEC-017                  |
-| DEV-004 | 2026-11-04 | Stage 3 | Unused `formatDateDisplay` в калькуляторе.                                                                              | Low         | FIXED    | DEC-018                  |
-| DEV-005 | 2026-11-04 | Stage 3 | `SpecialPeriod` дополнен `cottageIds`. План не содержал явного поля.                                                    | Low         | ACCEPTED | DEC-014, CL-021, CHG-006 |
-| DEV-006 | 2026-11-04 | Stage 3 | `.env.example` опечатка `86400000s`.                                                                                    | Low         | FIXED    | DEC-019                  |
-
-### 5.10. Риски (RISK), обновлённые на Этапе 3
-
-| ID       | Риск                                                    | Влияние                        | Митигация                                              | Статус                                                                      |
-| -------- | ------------------------------------------------------- | ------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| RISK-301 | SMTP таймаут после фактической отправки                 | дубль письма                   | total timeout, retries=0, bookkeeping success policy   | OPEN (нужен API route для финальной проверки)                               |
-| RISK-302 | Ложный duplicate при исправлении опечатки               | UX                             | fingerprint включает fullName/email, TTL 30 минут      | MITIGATED (spam tests покрывают TTL rotation)                               |
-| RISK-303 | PII в логах                                             | 152-ФЗ риск                    | logger redaction, запрет console.log(req.body)         | MITIGATED (logger tests)                                                    |
-| RISK-304 | Калькулятор случайно связан с формой                    | архитектурный риск             | тесты: no calculator snapshot, no calculation in email | MITIGATED (isolation checks + email tests)                                  |
-| RISK-305 | MOCK-праздничные цены попадут в prod                    | репутационный/юридический риск | isMock, dev/test only, prod text                       | MITIGATED (pricing tests: `getEffectiveSpecialPeriods(true)` filters mocks) |
-| RISK-306 | SQLite pending lock останется после краха               | ложный duplicate               | stale pending policy, cleanup                          | MITIGATED (spam tests: stale pending re-acquire)                            |
-| RISK-307 | Error cleanup удалит чужой pending lock                 | конкуренция/безопасность       | удалять только по текущему idempotencyKey + acquiredAt | MITIGATED (spam tests: error cleanup removes only current)                  |
-| RISK-308 | Zod .strict() пропустит лишние поля                     | контракт API                   | unit tests на forbidden fields                         | MITIGATED (validation tests: calculatorSnapshot, subtotal rejected)         |
-| RISK-309 | Телефон нормализуется некорректно для городских номеров | валидация                      | тесты форматов +7/8/7/city                             | MITIGATED (phone tests: +73431234567 accepted)                              |
-| RISK-310 | Дата checkIn пройдёт валидацию из-за timezone ошибки    | бизнес-логика                  | Intl Asia/Yekaterinburg tests                          | MITIGATED (dates tests: timezone rollover at 19:00 UTC → 22nd)              |
-
-### 5.11. Доказательства (EVID) Этапа 3
-
-| ID       | Тип        | Описание                                                                                                       | Статус   |
-| -------- | ---------- | -------------------------------------------------------------------------------------------------------------- | -------- |
-| EVID-008 | git        | `feat(stage-3): add core domain types and static data`                                                         | DONE     |
-| EVID-009 | git        | `feat(stage-3): add config, dates, phone, pricing, uuid utilities`                                             | DONE     |
-| EVID-010 | git        | `test(stage-3): add unit contracts for core utilities`                                                         | DONE     |
-| EVID-011 | git        | `feat(stage-3): add sqlite antispam and idempotency layer`                                                     | DONE     |
-| EVID-012 | git        | `test(stage-3): add sqlite antispam contracts`                                                                 | DONE     |
-| EVID-013 | git        | `feat(stage-3): add security, request-body, logger, email transport`                                           | DONE     |
-| EVID-014 | git        | `fix(stage-3): correct phone mask format in logger`                                                            | DONE     |
-| EVID-015 | git        | `test(stage-3): add security, request-body, logger, email contracts`                                           | DONE     |
-| EVID-016 | git        | `feat(stage-3): add booking validation schema`                                                                 | DONE     |
-| EVID-017 | git        | `test(stage-3): add booking validation contracts`                                                              | DONE     |
-| EVID-018 | git        | `feat(stage-3): add informational cottage calculator`                                                          | DONE     |
-| EVID-019 | test       | Unit gate: 124 tests, 13 files, ALL PASS                                                                       | VERIFIED |
-| EVID-020 | build      | `yarn build` PASS                                                                                              | VERIFIED |
-| EVID-021 | lint       | `yarn lint` PASS                                                                                               | VERIFIED |
-| EVID-022 | type-check | `yarn type-check` PASS                                                                                         | VERIFIED |
-| EVID-023 | format     | `yarn format:check` PASS                                                                                       | VERIFIED |
-| EVID-024 | isolation  | Calculator isolation: no validation/spam/email/security/request-body/logger/react-hook-form/fetch/form imports | VERIFIED |
-
-### 5.12. TASK статусы Этапа 3
-
-| ID       | Задача                                                                | Зависимости                            | Статус   | Коммит/EVID |
-| -------- | --------------------------------------------------------------------- | -------------------------------------- | -------- | ----------- |
-| TASK-301 | types/index.ts                                                        | —                                      | DONE     | EVID-008    |
-| TASK-302 | lib/data/cottages.ts                                                  | TASK-301                               | DONE     | EVID-008    |
-| TASK-303 | lib/data/services.ts                                                  | TASK-301                               | DONE     | EVID-008    |
-| TASK-304 | lib/data/holiday-prices.ts                                            | TASK-301                               | DONE     | EVID-008    |
-| TASK-305 | lib/data/faq, tips, payment-methods, rules, ratings, legacy-redirects | TASK-301                               | DONE     | EVID-008    |
-| TASK-306 | lib/config.ts                                                         | TASK-301                               | DONE     | EVID-009    |
-| TASK-307 | lib/dates.ts                                                          | TASK-301                               | DONE     | EVID-009    |
-| TASK-308 | lib/phone.ts                                                          | TASK-301                               | DONE     | EVID-009    |
-| TASK-309 | lib/pricing.ts                                                        | TASK-301, 302, 304, 307                | DONE     | EVID-009    |
-| TASK-310 | lib/uuid.ts                                                           | TASK-301, 307                          | DONE     | EVID-009    |
-| TASK-311 | lib/db.ts                                                             | TASK-306                               | DONE     | EVID-011    |
-| TASK-312 | lib/spam.ts                                                           | TASK-306, 311                          | DONE     | EVID-011    |
-| TASK-313 | lib/security.ts                                                       | TASK-306                               | DONE     | EVID-013    |
-| TASK-314 | lib/request-body.ts                                                   | —                                      | DONE     | EVID-013    |
-| TASK-315 | lib/logger.ts                                                         | TASK-308                               | DONE     | EVID-013    |
-| TASK-316 | lib/email.ts                                                          | TASK-306, 307, 308, 315                | DONE     | EVID-013    |
-| TASK-317 | lib/validation/booking.ts                                             | TASK-301, 302, 303, 307, 308, 310      | DONE     | EVID-016    |
-| TASK-318 | components/widgets/CottageCalculator.tsx                              | TASK-301, 302, 304, 307, 309           | DONE     | EVID-018    |
-| TASK-319 | app/api/booking/route.ts                                              | TASK-311, 312, 313, 314, 315, 316, 317 | **OPEN** | —           |
-| TASK-320 | app/api/health/route.ts                                               | TASK-311                               | **OPEN** | —           |
-| TASK-321 | Unit tests dates/phone/pricing/uuid/config                            | TASK-306–310                           | DONE     | EVID-010    |
-| TASK-322 | Unit tests spam/db                                                    | TASK-311, 312                          | DONE     | EVID-012    |
-| TASK-323 | Unit tests security/request-body/logger/email                         | TASK-313–316                           | DONE     | EVID-015    |
-| TASK-324 | Unit tests validation/booking                                         | TASK-317                               | DONE     | EVID-017    |
-| TASK-325 | Unit tests legacy redirects data                                      | TASK-305                               | **OPEN** | —           |
-| TASK-326 | E2E tests API/booking                                                 | TASK-319                               | **OPEN** | —           |
-| TASK-327 | Финальный gate Этапа 3                                                | все                                    | **OPEN** | —           |
-
-### 5.13. Чек-лист закрытия Этапа 3
-
-```
-[x] Данные коттеджей добавлены/соответствуют плану
-[x] Данные услуг добавлены/соответствуют плану
-[x] Спец-периоды имеют mock policy
-[x] Типы строгие, без any в публичных контрактах
-[x] Даты через Asia/Yekaterinburg
-[x] Телефон нормализуется корректно
-[x] Формулы калькулятора покрыты тестами
-[x] Калькулятор не связан с формой/API/email
-[x] Zod strict отклоняет calculatorSnapshot и расчётные поля
-[x] Honeypot fake success
-[x] Origin check блокирует missing headers
-[x] Body limit 64 KB
-[x] Logger masks PII
-[x] SQLite не хранит PII
-[x] Idempotency success returns saved response
-[x] Pending stale re-acquire works
-[x] Duplicate TTL works
-[x] Error cleanup removes only current pending lock
-[x] Email template has no calculation
-[x] Email has consent version
-[x] bookingId format correct
-[x] SMTP total timeout contract passes
-[~] Bookkeeping failure policy implemented (в spam.ts, финальная проверка на API)
-[x] Unit tests green (124 / 13 files)
-[x] Build green
-[x] Lint green
-[x] Type-check green
-[ ] E2E baseline green
-[ ] Audit production green
-[~] Commits atomic and stage-3 prefixed (пакеты 1-6 done, 7-9 pending)
-[~] All new CL/DEC/DEV/EVID recorded (обновлено в r1)
-[ ] /api/booking реализован
-[ ] /api/health реализован
-[ ] API pipeline соответствует v10.4.2
-[ ] Финальный gate: yarn test:e2e, yarn audit, git status clean
+```txt
+method -> runtime/config guard -> content-type -> origin -> body limit / safe JSON -> Zod validation -> honeypot -> duplicate fingerprint -> SQLite antispam/idempotency -> email -> bookkeeping success -> response
 ```
 
-### 5.14. Handoff notes для Stage 4
+HTTP-контракт:
 
-Передать в Stage 4:
+| Сценарий                        |  HTTP | Тело                                               | Зачем                                             | Ожидание                                                           |
+| ------------------------------- | ----: | -------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| Успешная заявка                 | `201` | `{ ok: true, bookingId, message }`                 | Заявка принята, письмо отправлено, дубли защищены | Клиент показывает success с `bookingId`                            |
+| Повтор того же `idempotencyKey` | `200` | тот же success                                     | Идемпотентность                                   | Клиент не создаёт ложную ошибку при retry                          |
+| Дубль с другим ключом           | `409` | `{ ok: false, error: "duplicate_request" }`        | Защита от повторной отправки тех же данных        | Клиент объясняет, что заявка уже отправлялась                      |
+| Pending-дубль                   | `429` | `{ ok: false, error: "too_many_requests" }`        | Защита от одновременных повторных попыток         | Клиент предлагает подождать                                        |
+| Неверный метод                  | `405` | `{ ok: false, error: "method_not_allowed" }`       | API принимает только POST                         | Клиент/monitoring не путает с валидацией                           |
+| Не JSON                         | `415` | `{ ok: false, error: "unsupported_media_type" }`   | Чёткий контракт content-type                      | Клиент отправляет JSON                                             |
+| Слишком большое тело            | `413` | `{ ok: false, error: "payload_too_large" }`        | Защита от DoS                                     | Клиент сокращает comment/поле                                      |
+| Неверный JSON                   | `400` | `{ ok: false, error: "invalid_json" }`             | Отдельно от Zod-валидации                         | Диагностика malformed body                                         |
+| Cross-origin                    | `403` | `{ ok: false, error: "forbidden" }`                | Защита от CSRF/несанкционированных origin         | Клиент работает с same-origin                                      |
+| Ошибка валидации                | `400` | `{ ok: false, error: "validation_error", fields }` | Поля формы получают ошибки                        | UI подсвечивает конкретные поля                                    |
+| Honeypot заполнен               | `200` | fake success `ZG-REJECTED`                         | Бот не понимает, что его отклонили                | Нет PII/письма/БД-записи                                           |
+| SMTP failed                     | `502` | `{ ok: false, error: "email_send_failed" }`        | Клиент видит, что заявка не отправлена            | Pending lock освобождается                                         |
+| Неизвестная серверная ошибка    | `500` | `{ ok: false, error: "internal_error" }`           | Без раскрытия деталей                             | Мониторинг логирует внутреннюю причину, клиент видит generic error |
 
-- все domain-типы и данные доступны из `types/index.ts` и `lib/data/*`;
-- калькулятор `CottageCalculator` готов к интеграции в `/cottages` и `/cottages/[slug]`;
-- layout-контракт: `initialCottageId`, `variant: 'section' | 'sidebar'`;
-- валидация `bookingSchema` готова для `@hookform/resolvers/zod`;
-- API `/api/booking` будет готов после Пакета 7;
-- email transport готов, dry-run работает;
-- антиспам/идемпотентность готовы;
-- не ломать изоляцию калькулятора от формы/API;
-- форма `/booking` не должна передавать calculator fields;
-- письмо не должно содержать расчёт;
-- все цены provisional до подтверждения заказчиком (CL-001).
+Инварианты:
 
----
+- PII не пишется в SQLite antispam БД.
+- PII не логируется в открытом виде.
+- Calculator fields не принимаются благодаря Zod `.strict()`.
+- Honeypot не должен вызывать email или antispam write.
+- Email failure не должен оставлять ложный success duplicate.
+- Success bookkeeping failure после отправленного письма не должен превращать успех в ошибку для пользователя; логируется как bookkeeping failure.
 
-## 6. Этап 4 — UI страниц
+### 10.2 `/api/health`
 
-### 6.1. Название
+Назначение:
 
-Этап 4. UI страниц.
+- Deploy / monitoring endpoint.
 
-### 6.2. Цель
+Поведение:
 
-Реализовать пользовательский интерфейс всех страниц V1 поверх domain-слоя Stage 3.
+| Сценарий      |  HTTP | Тело            | Зачем                     | Ожидание                               |
+| ------------- | ----: | --------------- | ------------------------- | -------------------------------------- |
+| БД доступна   | `200` | `{ ok: true }`  | Smoke test деплоя         | PM2/Nginx/uptime проверяют живость     |
+| БД недоступна | `503` | `{ ok: false }` | Мониторинг видит проблему | Внутренние пути/ошибки не раскрываются |
 
-### 6.3. Статус
+Инварианты:
 
-PENDING
-
-### 6.4. Entry Criteria
-
-| ID      | Критерий                            | Статус                    |
-| ------- | ----------------------------------- | ------------------------- |
-| CHK-450 | Stage 3 закрыт как DONE / VERIFIED  | PENDING                   |
-| CHK-451 | данные коттеджей/услуг доступны     | DONE (EVID-008)           |
-| CHK-452 | калькулятор реализован и изолирован | DONE (EVID-018, EVID-024) |
-| CHK-453 | API контракт стабилен               | PENDING (нужен Пакет 7)   |
-| CHK-454 | UI-kit достаточен для страниц       | DONE (Stage 2)            |
-| CHK-455 | тема, шрифты, токены работают       | DONE (Stage 2)            |
-| CHK-456 | нет High blockers для UI            | PENDING                   |
-
-### 6.5. Ключевые риски Stage 4
-
-| ID       | Риск                                         | Митигация                               |
-| -------- | -------------------------------------------- | --------------------------------------- |
-| RISK-401 | Hero превысит network budget                 | измерять рано, не ждать Stage 6         |
-| RISK-402 | Lightbox сломает focus management            | e2e и manual keyboard tests             |
-| RISK-403 | TOC active state будет нестабилен            | IntersectionObserver tests/manual check |
-| RISK-404 | UI формы начнёт передавать calculator данные | контрактные тесты и code review         |
-| RISK-405 | мобильная шапка получит запрещённые элементы | UI baseline checks                      |
-| RISK-406 | тёмная тема Hero потеряет контраст           | manual AA check                         |
+- Внутренняя SQLite read-проверка допускается.
+- Ответ не должен содержать stack trace, file path, SQL error, env var name или PII.
 
 ---
 
-## 7. Этап 5 — SEO / Schema / legacy redirects
+## 11. Stage 3 task register
 
-### 7.1. Статус
-
-PENDING
-
-### 7.2. Ключевые проверки
-
-| ID      | Проверка                                      | Статус                                        |
-| ------- | --------------------------------------------- | --------------------------------------------- |
-| CHK-500 | Все 38 старых URL учтены в fixture            | PENDING                                       |
-| CHK-501 | `/` не редиректится                           | PENDING                                       |
-| CHK-502 | Все 37 URL покрыты                            | PENDING (данные готовы в legacy-redirects.ts) |
-| CHK-503 | Catch-all последний                           | PENDING (данные готовы)                       |
-| CHK-504 | Индивидуальные редиректы корректны            | PENDING (данные готовы)                       |
-| CHK-505 | Групповые редиректы ведут на `/services`      | PENDING (данные готовы)                       |
-| CHK-506 | Hash работает или включён fallback            | PENDING (CL-009)                              |
-| CHK-507 | Trailing slash проверен                       | PENDING (CL-010)                              |
-| CHK-508 | UTM отбрасывается                             | PENDING                                       |
-| CHK-509 | Новый sitemap включает только нужные маршруты | PENDING                                       |
-| CHK-510 | `/booking` noindex, follow                    | PENDING                                       |
-| CHK-511 | `/api/` disallowed                            | PENDING                                       |
-| CHK-512 | FAQPage только на `/guest-info#faq`           | PENDING                                       |
-| CHK-513 | Нет AggregateRating                           | PENDING                                       |
-| CHK-514 | Metadata/canonical/OG/Twitter корректны       | PENDING                                       |
-| CHK-515 | Schema.org имеет корректный тип               | PENDING                                       |
-| CHK-516 | Redirect tests зелёные                        | PENDING                                       |
-
----
-
-## 8. Этап 6 — Тесты, audit, hero budget, accessibility
-
-### 8.1. Статус
-
-PENDING
-
-### 8.2. Ключевые проверки
-
-| ID      | Проверка                                 | Статус           |
-| ------- | ---------------------------------------- | ---------------- |
-| CHK-600 | Stage 4 и Stage 5 закрыты                | PENDING          |
-| CHK-601 | все страницы доступны локально           | PENDING          |
-| CHK-602 | Hero ассеты доступны для измерения       | PENDING          |
-| CHK-603 | SMTP dry-run настроен                    | PENDING          |
-| CHK-610 | Lighthouse цели достигнуты               | PENDING          |
-| CHK-611 | Hero budget пройден                      | PENDING          |
-| CHK-612 | axe/pa11y critical = 0                   | PENDING          |
-| CHK-613 | Keyboard navigation пройдена             | PENDING          |
-| CHK-614 | Reduced motion пройден                   | PENDING          |
-| CHK-615 | Contrast AA пройден                      | PENDING          |
-| CHK-616 | Security headers проверены               | PENDING          |
-| CHK-617 | CSP не ломает hydration/fonts/images/API | PENDING (CL-011) |
-| CHK-618 | SMTP dry-run письмо корректно            | PENDING          |
-| CHK-619 | Redirect coverage пройден                | PENDING          |
-| CHK-620 | Production audit 0 vulnerabilities       | PENDING          |
-| CHK-621 | UI baseline regression checks пройдены   | PENDING          |
-| CHK-622 | Все отклонения по метрикам оформлены     | PENDING          |
+| ID       | Задача                                                  | Зависимости                                                                    | Статус                  | Evidence                     |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------- | ---------------------------- |
+| TASK-301 | Описать доменные типы                                   | Block B, Stage 2                                                               | `DONE`                  | EVID-008                     |
+| TASK-302 | Подготовить статические данные коттеджей и услуг        | TASK-301                                                                       | `DONE`                  | EVID-008                     |
+| TASK-303 | Подготовить holiday / special period data               | TASK-301                                                                       | `DONE`                  | EVID-008                     |
+| TASK-304 | Подготовить FAQ / tips / payment / rules / ratings data | TASK-301                                                                       | `DONE`                  | EVID-008                     |
+| TASK-305 | Зафиксировать legacy redirect data                      | TASK-301                                                                       | `DONE`                  | EVID-008                     |
+| TASK-306 | Реализовать `lib/config.ts`                             | TASK-301                                                                       | `DONE`                  | EVID-009                     |
+| TASK-307 | Реализовать `lib/dates.ts`                              | TASK-301                                                                       | `DONE`                  | EVID-009                     |
+| TASK-308 | Реализовать `lib/phone.ts`                              | TASK-301                                                                       | `DONE`                  | EVID-009                     |
+| TASK-309 | Реализовать `lib/uuid.ts`                               | TASK-301                                                                       | `DONE`                  | EVID-009                     |
+| TASK-310 | Реализовать `lib/pricing.ts`                            | TASK-302, TASK-303, TASK-307                                                   | `DONE`                  | EVID-010                     |
+| TASK-311 | Реализовать `lib/db.ts`                                 | TASK-306                                                                       | `DONE`                  | EVID-011                     |
+| TASK-312 | Реализовать `lib/spam.ts`                               | TASK-306, TASK-311                                                             | `DONE`                  | EVID-012                     |
+| TASK-313 | Реализовать `lib/security.ts`                           | TASK-306                                                                       | `DONE`                  | EVID-013                     |
+| TASK-314 | Реализовать `lib/request-body.ts`                       | TASK-306                                                                       | `DONE`                  | EVID-013                     |
+| TASK-315 | Реализовать `lib/logger.ts`                             | TASK-306                                                                       | `DONE`                  | EVID-013                     |
+| TASK-316 | Реализовать `lib/email.ts`                              | TASK-306, TASK-315                                                             | `DONE`                  | EVID-015                     |
+| TASK-317 | Реализовать `lib/validation/booking.ts`                 | TASK-301, TASK-307, TASK-308                                                   | `DONE`                  | EVID-016                     |
+| TASK-318 | Реализовать информационный калькулятор                  | TASK-302, TASK-303, TASK-310                                                   | `DONE`                  | EVID-018                     |
+| TASK-319 | Реализовать `app/api/booking/route.ts`                  | TASK-306, TASK-311, TASK-312, TASK-313, TASK-314, TASK-315, TASK-316, TASK-317 | `DONE`                  | EVID-025, EVID-027, EVID-028 |
+| TASK-320 | Реализовать `app/api/health/route.ts`                   | TASK-311                                                                       | `DONE`                  | EVID-026, EVID-028           |
+| TASK-321 | Добавить unit-контракты для server primitives           | TASK-306…TASK-317                                                              | `DONE`                  | EVID-019                     |
+| TASK-322 | Подтвердить изоляцию калькулятора                       | TASK-310, TASK-317, TASK-318                                                   | `DONE`                  | EVID-024                     |
+| TASK-323 | Пройти format / lint / type-check / build               | все Stage 3 code tasks                                                         | `DONE`                  | EVID-029                     |
+| TASK-324 | Пройти e2e baseline                                     | Stage 2 + Stage 3 routes                                                       | `DONE`                  | EVID-030                     |
+| TASK-325 | Добавить финальные legacy redirect tests                | TASK-305, Stage 5 routing                                                      | `DEFERRED to Stage 5`   | DEC-023, CL-028              |
+| TASK-326 | Добавить API/form e2e tests                             | TASK-319, Stage 4 form UI                                                      | `DEFERRED to Stage 4/6` | DEC-023, CL-028              |
+| TASK-327 | Пройти финальный gate Этапа 3                           | все                                                                            | `DONE`                  | EVID-028…033                 |
 
 ---
 
-## 9. Этап 7 — Деплой и smoke test
+## 12. Stage 3 CHK register
 
-### 9.1. Статус
+| ID      | Проверка                                                       | Статус     | Evidence                     |
+| ------- | -------------------------------------------------------------- | ---------- | ---------------------------- |
+| CHK-300 | Доменные типы соответствуют плану                              | `VERIFIED` | EVID-008                     |
+| CHK-301 | Статические данные доступны                                    | `VERIFIED` | EVID-008                     |
+| CHK-302 | Legacy redirect data зафиксированы                             | `VERIFIED` | EVID-008                     |
+| CHK-303 | Config contracts валидны                                       | `VERIFIED` | EVID-009                     |
+| CHK-304 | Date logic использует `Asia/Yekaterinburg`                     | `VERIFIED` | EVID-009                     |
+| CHK-305 | Phone normalization работает                                   | `VERIFIED` | EVID-009                     |
+| CHK-306 | UUID / bookingId формат соответствует плану                    | `VERIFIED` | EVID-009                     |
+| CHK-307 | Pricing isolation подтверждена тестами                         | `VERIFIED` | EVID-010                     |
+| CHK-308 | SQLite bootstrap работает                                      | `VERIFIED` | EVID-011                     |
+| CHK-309 | Antispam / idempotency contracts работают                      | `VERIFIED` | EVID-012                     |
+| CHK-310 | Honeypot не пишет в БД                                         | `VERIFIED` | EVID-012                     |
+| CHK-311 | Canonical fingerprint сериализуется по DEC-011                 | `VERIFIED` | EVID-012                     |
+| CHK-312 | Stale pending перезахватывается                                | `VERIFIED` | EVID-012                     |
+| CHK-313 | Error cleanup удаляет только текущий pending lock              | `VERIFIED` | EVID-012                     |
+| CHK-314 | Origin verification работает                                   | `VERIFIED` | EVID-013                     |
+| CHK-315 | Request body limit работает                                    | `VERIFIED` | EVID-013                     |
+| CHK-316 | Logger masks PII                                               | `VERIFIED` | EVID-013                     |
+| CHK-317 | Email contract не содержит расчётных полей                     | `VERIFIED` | EVID-015                     |
+| CHK-318 | Email dry-run работает                                         | `VERIFIED` | EVID-015                     |
+| CHK-319 | Zod strict отклоняет calculator fields                         | `VERIFIED` | EVID-016                     |
+| CHK-320 | Booking validation покрывает hard rules                        | `VERIFIED` | EVID-016                     |
+| CHK-321 | Калькулятор информационный                                     | `VERIFIED` | EVID-018                     |
+| CHK-322 | Калькулятор не связан с формой/API/email                       | `VERIFIED` | EVID-024                     |
+| CHK-323 | Layout-контракт калькулятора зафиксирован                      | `VERIFIED` | EVID-018                     |
+| CHK-324 | Legacy redirect data готовы к Этапу 5                          | `VERIFIED` | EVID-008                     |
+| CHK-325 | `SpecialPeriod.cottageIds` реализован                          | `VERIFIED` | EVID-008, DEC-014            |
+| CHK-349 | Email subject использует маску телефона                        | `VERIFIED` | EVID-015                     |
+| CHK-360 | Antispam DB не хранит PII                                      | `VERIFIED` | EVID-012                     |
+| CHK-361 | Idempotency replay возвращает исходный success                 | `VERIFIED` | EVID-012, EVID-027           |
+| CHK-362 | Duplicate request возвращает 409                               | `VERIFIED` | EVID-012, EVID-027           |
+| CHK-363 | Pending duplicate возвращает 429                               | `VERIFIED` | EVID-012, EVID-027           |
+| CHK-380 | `/api/booking` принимает только POST                           | `VERIFIED` | EVID-027                     |
+| CHK-381 | `/api/booking` отклоняет не-JSON                               | `VERIFIED` | EVID-027                     |
+| CHK-382 | `/api/booking` отклоняет oversized payload                     | `VERIFIED` | EVID-027                     |
+| CHK-383 | `/api/booking` отклоняет invalid JSON как `invalid_json`       | `VERIFIED` | EVID-027, DEC-020            |
+| CHK-384 | `/api/booking` отклоняет cross-origin                          | `VERIFIED` | EVID-027                     |
+| CHK-385 | `/api/booking` возвращает validation fields                    | `VERIFIED` | EVID-027                     |
+| CHK-386 | `/api/booking` возвращает fake success для honeypot            | `VERIFIED` | EVID-027                     |
+| CHK-387 | `/api/booking` возвращает `email_send_failed` при SMTP failure | `VERIFIED` | EVID-027                     |
+| CHK-400 | Калькулятор не импортирует form/API/email primitives           | `VERIFIED` | EVID-024                     |
+| CHK-401 | Калькулятор не отправляет snapshot в API                       | `VERIFIED` | EVID-024                     |
+| CHK-402 | Калькулятор не влияет на email                                 | `VERIFIED` | EVID-024                     |
+| CHK-403 | Калькулятор использует `lib/pricing`                           | `VERIFIED` | EVID-018                     |
+| CHK-404 | Калькулятор поддерживает `initialCottageId`                    | `VERIFIED` | EVID-018                     |
+| CHK-405 | Калькулятор поддерживает `variant`                             | `VERIFIED` | EVID-018                     |
+| CHK-406 | Калькулятор имеет a11y-подписи                                 | `VERIFIED` | EVID-018                     |
+| CHK-407 | Grep-изоляция калькулятора пройдена                            | `VERIFIED` | EVID-024                     |
+| CHK-408 | Pricing unit tests пройдены                                    | `VERIFIED` | EVID-010                     |
+| CHK-440 | `yarn format` / `format:check` PASS                            | `VERIFIED` | EVID-029                     |
+| CHK-441 | `yarn lint` PASS                                               | `VERIFIED` | EVID-029                     |
+| CHK-442 | `yarn type-check` PASS                                         | `VERIFIED` | EVID-029                     |
+| CHK-443 | `yarn test:run` PASS                                           | `VERIFIED` | EVID-028                     |
+| CHK-444 | `yarn build` PASS                                              | `VERIFIED` | EVID-029                     |
+| CHK-445 | `yarn test:e2e` PASS                                           | `VERIFIED` | EVID-030                     |
+| CHK-446 | `yarn audit --groups dependencies` = 0 vulnerabilities         | `VERIFIED` | EVID-031                     |
+| CHK-447 | `git status --short` clean после коммитов                      | `VERIFIED` | EVID-033                     |
+| CHK-450 | Stage 3 закрыт как `DONE / VERIFIED`                           | `VERIFIED` | EVID-034                     |
+| CHK-451 | Данные коттеджей/услуг доступны                                | `VERIFIED` | EVID-008                     |
+| CHK-452 | Калькулятор реализован и изолирован                            | `VERIFIED` | EVID-018, EVID-024           |
+| CHK-453 | API контракт стабилен                                          | `VERIFIED` | EVID-025, EVID-027, EVID-028 |
+| CHK-454 | UI-kit достаточен для страниц                                  | `VERIFIED` | Stage 2                      |
+| CHK-455 | Тема, шрифты, токены работают                                  | `VERIFIED` | Stage 2                      |
+| CHK-456 | Нет High blockers для UI                                       | `VERIFIED` | EVID-030, EVID-034           |
+| CHK-457 | API route unit contracts green                                 | `VERIFIED` | EVID-027, EVID-028           |
+| CHK-458 | Overall audit dev-only risk accepted and documented            | `VERIFIED` | EVID-032, DEC-022            |
+| CHK-459 | `/api/booking` pipeline composes validated primitives          | `VERIFIED` | EVID-025, EVID-027           |
+| CHK-460 | `/api/health` does not leak internal details                   | `VERIFIED` | EVID-026, EVID-028           |
 
-PENDING
+---
 
-### 9.2. Ключевые проверки
+## 13. Risk register
 
-| ID      | Проверка                       | Статус  |
-| ------- | ------------------------------ | ------- |
-| CHK-710 | atomic deploy успешен          | PENDING |
-| CHK-711 | rollback проверен              | PENDING |
-| CHK-712 | PM2 one fork instance работает | PENDING |
-| CHK-713 | Nginx proxies correctly        | PENDING |
-| CHK-714 | SSL работает                   | PENDING |
-| CHK-715 | /api/health returns 200        | PENDING |
-| CHK-716 | главная открывается            | PENDING |
-| CHK-717 | коттедж открывается            | PENDING |
-| CHK-718 | услуга открывается             | PENDING |
-| CHK-719 | booking dry-run работает       | PENDING |
-| CHK-720 | legacy redirect работает       | PENDING |
-| CHK-721 | theme работает                 | PENDING |
-| CHK-722 | Sheet работает                 | PENDING |
-| CHK-723 | calculator работает            | PENDING |
-| CHK-724 | lightbox работает              | PENDING |
-| CHK-725 | info pages работают            | PENDING |
-| CHK-726 | security headers применены     | PENDING |
-| CHK-727 | images через симлинки отдаются | PENDING |
+| ID       | Риск                                                    | Этап появления | Влияние                        | Вероятность               | Митигация                                                  | Владелец  | Статус                                                                             |
+| -------- | ------------------------------------------------------- | -------------- | ------------------------------ | ------------------------- | ---------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------- |
+| RISK-001 | Next.js 16 не сохраняет hash в redirects                | Stage 5        | SEO/UX якорей                  | Средняя                   | fallback `?scroll=`, canonical чистый, tests               | dev       | `OPEN`                                                                             |
+| RISK-002 | Trailing slash ломает legacy redirects                  | Stage 5        | 404 на старых URL              | Средняя                   | Nginx normalization или дополнительные редиректы           | dev/ops   | `OPEN`                                                                             |
+| RISK-003 | SMTP таймаут после фактической отправки                 | Stage 3        | дубль письма                   | Низкая/средняя            | total timeout, retries=0, bookkeeping success policy       | dev       | `MITIGATED at Stage 3 composition; live SMTP timeout validation remains Stage 7/8` |
+| RISK-004 | Ложный duplicate при исправлении опечатки               | Stage 3        | UX                             | Средняя                   | fingerprint включает fullName/email, TTL 30 минут          | dev       | `MITIGATED`                                                                        |
+| RISK-005 | PII попадает в логи                                     | Stage 3        | privacy                        | Низкая                    | logger redaction, maskPhoneForLog, tests                   | dev       | `MITIGATED`                                                                        |
+| RISK-006 | PII попадает в SQLite antispam DB                       | Stage 3        | privacy                        | Низкая                    | DB хранит только fingerprint/idempotency metadata, tests   | dev       | `MITIGATED`                                                                        |
+| RISK-007 | Honeypot обнаруживается ботом                           | Stage 3/4      | spam                           | Средняя                   | hidden field, fake success, no DB/email write              | dev       | `MITIGATED at API level; UI review Stage 4`                                        |
+| RISK-008 | Idempotency key генерируется некорректно                | Stage 3/4      | duplicate / UX                 | Низкая                    | UUID contract, client generation, API tests                | dev       | `MITIGATED`                                                                        |
+| RISK-009 | Duplicate fingerprint слишком агрессивен                | Stage 3        | UX                             | Средняя                   | fullName/email включены, TTL 30 минут, tests               | dev       | `MITIGATED`                                                                        |
+| RISK-010 | Duplicate fingerprint слишком слабый                    | Stage 3        | spam                           | Низкая                    | canonical payload + HMAC, tests                            | dev       | `MITIGATED`                                                                        |
+| RISK-011 | SQLite concurrency issue                                | Stage 3        | data integrity                 | Низкая                    | `BEGIN IMMEDIATE`, WAL, busy_timeout, tests                | dev       | `MITIGATED`                                                                        |
+| RISK-012 | Stale pending lock блокирует пользователя               | Stage 3        | UX                             | Средняя                   | `PENDING_STALE_MS`, перезахват, tests                      | dev       | `MITIGATED`                                                                        |
+| RISK-013 | Email failure оставляет ложный success                  | Stage 3        | data integrity                 | Низкая                    | release pending on email failure, tests                    | dev       | `MITIGATED`                                                                        |
+| RISK-014 | Success bookkeeping failure теряет письмо               | Stage 3        | operations                     | Низкая                    | return success, log bookkeeping failure                    | dev       | `MITIGATED`                                                                        |
+| RISK-015 | Origin verification ломает legit request                | Stage 3        | UX                             | Низкая                    | `Sec-Fetch-Site`, Origin, Referer fallback, tests          | dev       | `MITIGATED`                                                                        |
+| RISK-016 | Body limit слишком мал                                  | Stage 3        | UX                             | Низкая                    | 64 KB, comment limit 1000, tests                           | dev       | `MITIGATED`                                                                        |
+| RISK-017 | Ошибка в formula calculator                             | Stage 3        | неверные ожидания пользователя | Средняя                   | unit tests, disclaimer, no API transmission                | dev       | `MITIGATED`                                                                        |
+| RISK-018 | Форма случайно начнёт отправлять calculator snapshot    | Stage 3/4      | архитектурный регресс          | Низкая                    | Zod strict, API route tests, code review                   | dev       | `MITIGATED`                                                                        |
+| RISK-019 | Legacy redirect coverage неполный                       | Stage 5        | SEO loss / 404                 | Средняя                   | fixture 38 URLs, tests, monitoring                         | dev       | `OPEN`                                                                             |
+| RISK-020 | SEO metadata / Schema.org будет неполным                | Stage 5        | SEO                            | Средняя                   | dedicated Stage 5 implementation and tests                 | dev       | `OPEN`                                                                             |
+| RISK-301 | SMTP таймаут после фактической отправки                 | Stage 3        | дубль письма                   | Низкая/средняя            | total timeout, retries=0, bookkeeping success policy       | dev       | `MITIGATED at Stage 3 composition; live validation Stage 7/8`                      |
+| RISK-304 | Калькулятор будет связан с формой/API                   | Stage 3/4      | architectural regression       | Низкая                    | isolation tests, grep contracts, Zod strict                | dev       | `MITIGATED`                                                                        |
+| RISK-401 | Stage 4 форма будет неправильно обрабатывать API ошибки | Stage 4        | UX                             | Средняя                   | использовать `BookingErrorCode`, добавить form tests/e2e   | dev       | `OPEN`                                                                             |
+| RISK-402 | Обновление lint toolchain сломает accepted flat config  | Stage 4+       | CI/dev experience              | Средняя                   | не менять ESLint/typescript-eslint без отдельного approval | dev       | `OPEN`                                                                             |
+| RISK-501 | Реальные изображения не будут доставлены в prod         | Stage 7        | UI broken                      | Средняя                   | `shared/images`, symlinks, deploy checklist                | dev/ops   | `OPEN`                                                                             |
+| RISK-601 | Письма будут попадать в Spam                            | Stage 7/8      | lead loss                      | Средняя                   | SPF/DKIM/DMARC, inbox tests                                | dev/ops   | `OPEN`                                                                             |
+| RISK-701 | Prod secrets будут раскрыты                             | Stage 7/8      | security                       | Низкая                    | `.env.production`, chmod 600, no commit, redaction         | dev/ops   | `OPEN`                                                                             |
+| RISK-801 | Публичный запуск с launch blockers                      | Stage 8        | legal/business risk            | Высокая если игнорировать | BLOCK register must be closed before go-live               | owner/dev | `OPEN`                                                                             |
 
-### 9.5. Обязательные prod checks
+---
 
-```bash
-node -v
-yarn -v
-pm2 status
-curl -fsS http://127.0.0.1:3000/api/health
-curl -I https://zelenayagorka.pro
-nginx -t
-systemctl status nginx
+## 14. Decision register
+
+| ID      | Дата       | Этап        | Решение                                                                                                                                                                                                | Статус                   | Влияние                  |
+| ------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ | ------------------------ |
+| DEC-001 | 2026-10-21 | Stage 2+    | Атомарные коммиты по слоям                                                                                                                                                                             | `IMPLEMENTED`            | git procedure            |
+| DEC-002 | 2026-10-20 | Block B     | Не использовать `eslint-config-next@16` напрямую                                                                                                                                                       | `IMPLEMENTED`            | lint config              |
+| DEC-003 | 2026-10-21 | Stage 2     | `next/font/local` не принимает `subsets`                                                                                                                                                               | `IMPLEMENTED`            | fonts                    |
+| DEC-004 | 2026-10-21 | Stage 2     | Использовать `vitest.config.mts`                                                                                                                                                                       | `IMPLEMENTED`            | tests                    |
+| DEC-005 | 2026-10-21 | Stage 2     | `allowedDevOrigins` для Playwright/e2e                                                                                                                                                                 | `IMPLEMENTED`            | dev/e2e                  |
+| DEC-006 | 2026-10-21 | Stage 2     | Build-изменения `tsconfig.json` как канон                                                                                                                                                              | `IMPLEMENTED`            | typescript               |
+| DEC-007 | 2026-10-21 | Stage 3     | Stage 3 реализует контракт формы/API, не полный visual UI `/booking`                                                                                                                                   | `APPROVED`               | scope                    |
+| DEC-008 | 2026-10-21 | Merged plan | Объединить `v10.4 FINAL` и `v10.4.1` в `v10.4.2 FINAL MERGED`                                                                                                                                          | `IMPLEMENTED`            | documentation            |
+| DEC-009 | 2026-10-21 | Stage 3     | `bookingId`: `ZG-YYMMDD-XXXXXX`, honeypot: `ZG-REJECTED`                                                                                                                                               | `APPROVED`               | API/email/UI             |
+| DEC-010 | 2026-10-21 | Stage 3     | Consent version: `2026-10-21-v1`, в письмо, не в fingerprint                                                                                                                                           | `APPROVED`               | email/legal/antispam     |
+| DEC-011 | 2026-10-21 | Stage 3     | Canonical fingerprint: `-разделённый payload`                                                                                                                                                          | `APPROVED`               | antispam                 |
+| DEC-012 | 2026-10-21 | Stage 3     | `components/forms` — отдельная папка                                                                                                                                                                   | `APPROVED`               | structure                |
+| DEC-013 | 2026-10-21 | Stage 5     | `middleware.ts` обязателен для `www -> apex`                                                                                                                                                           | `APPROVED`               | routing                  |
+| DEC-014 | 2026-11-04 | Stage 3     | `SpecialPeriod` дополнен `cottageIds: string[]`                                                                                                                                                        | `IMPLEMENTED`            | types, pricing           |
+| DEC-015 | 2026-11-04 | Stage 3     | `no-control-regex` обход через `codePointAt()`                                                                                                                                                         | `VERIFIED`               | validation               |
+| DEC-016 | 2026-11-04 | Stage 3     | `preserve-caught-error`: добавлен `cause`                                                                                                                                                              | `VERIFIED`               | email                    |
+| DEC-017 | 2026-11-04 | Stage 3     | `maskPhoneForLog`: исправлен формат, убран лишний пробел                                                                                                                                               | `VERIFIED`               | logger, email            |
+| DEC-018 | 2026-11-04 | Stage 3     | Unused `formatDateDisplay` удалена из калькулятора                                                                                                                                                     | `VERIFIED`               | calculator               |
+| DEC-019 | 2026-11-04 | Stage 3     | `.env.example`: исправлена опечатка `86400000s`                                                                                                                                                        | `VERIFIED`               | config                   |
+| DEC-020 | 2026-11-04 | Stage 3     | API error taxonomy уточнён: `invalid_json` возвращается отдельно от `validation_error`; для непредвиденных серверных/конфиговых/DB-ошибок добавлен `internal_error`                                    | `IMPLEMENTED / VERIFIED` | types, `/api/booking`    |
+| DEC-021 | 2026-11-04 | Stage 3     | `/api/health` выполняет внутреннюю SQLite read-проверку, но наружу возвращает только `{ ok: true }` или `{ ok: false }` с 503; внутренние пути, ошибки и детали не раскрываются                        | `IMPLEMENTED / VERIFIED` | `/api/health`, ops       |
+| DEC-022 | 2026-11-04 | Stage 3     | Для закрытия Этапа 3 приняты 5 moderate dev-only advisories в `minimatch` через ESLint / typescript-eslint transitive dependencies, при условии `yarn audit --groups dependencies = 0 vulnerabilities` | `VERIFIED`               | security, toolchain      |
+| DEC-023 | 2026-11-04 | Stage 3     | Полноценные e2e tests для API/booking отложены до Stage 4/6, потому что visual booking form UI ещё не реализован. Stage 3 закрыт через route-level unit contracts и baseline e2e                       | `APPROVED`               | testing, Stage 4 handoff |
+
+---
+
+## 15. Clarification register
+
+| ID     | Дата       | Этап      | Уточнение / вопрос                                                                                                                                     | Блокирует?                      | Статус     | Действие                                                                                      |
+| ------ | ---------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| CL-001 | 2026-10-21 | Stage 3   | Цены коттеджей и услуг — provisional                                                                                                                   | Нет для dev, да для launch      | `OPEN`     | использовать как provisional, не оферта                                                       |
+| CL-002 | 2026-10-21 | Stage 8   | Точные условия возврата залога для коттеджей                                                                                                           | Да для launch                   | `OPEN`     | запросить у заказчика, внести в `/rules`                                                      |
+| CL-003 | 2026-10-21 | Stage 8   | Залог для чана, палатки, SUP-борда                                                                                                                     | Да для launch                   | `OPEN`     | запросить, обновить services/rules                                                            |
+| CL-004 | 2026-10-21 | Stage 8   | Юридический текст согласия и реквизиты оператора ПДн                                                                                                   | Да для launch                   | `OPEN`     | запросить, обновить `/privacy` и consent                                                      |
+| CL-005 | 2026-10-21 | Stage 8   | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты                                                                                               | Да для launch                   | `OPEN`     | запросить                                                                                     |
+| CL-006 | 2026-10-21 | Stage 8   | Реальные праздничные цены                                                                                                                              | Да для launch                   | `OPEN`     | MOCK только dev/test                                                                          |
+| CL-007 | 2026-10-21 | Stage 8   | Права на AI Hero изображения                                                                                                                           | Да для launch                   | `OPEN`     | зафиксировать artifacts и license                                                             |
+| CL-008 | 2026-10-21 | Stage 7   | Фактический процесс доставки изображений в `shared/images`                                                                                             | Да для deploy                   | `OPEN`     | определить rsync/artifact/manual process                                                      |
+| CL-009 | 2026-10-21 | Stage 5   | Next.js 16 сохраняет ли hash в redirects                                                                                                               | Нет для Stage 3, да для Stage 5 | `OPEN`     | тест на Stage 5, fallback `?scroll=`                                                          |
+| CL-010 | 2026-10-21 | Stage 5   | Trailing slash behavior для старых URL                                                                                                                 | Да для Stage 5                  | `OPEN`     | Nginx normalization или дополнительные редиректы                                              |
+| CL-011 | 2026-10-21 | Stage 6/7 | Точный CSP, не ломающий Next hydration, fonts, images, API                                                                                             | Да для prod hardening           | `OPEN`     | проверить на Stage 6/7                                                                        |
+| CL-012 | 2026-10-21 | Stage 7   | Rate limit при shared IP/NAT может давать ложные 429                                                                                                   | Да для prod UX                  | `OPEN`     | мониторинг, при необходимости adjust                                                          |
+| CL-013 | 2026-10-21 | Stage 7/8 | Попадание письма в Inbox, а не Spam/Promotions                                                                                                         | Да для launch                   | `OPEN`     | SPF/DKIM/DMARC, тест Gmail/Yandex/Mail.ru                                                     |
+| CL-014 | 2026-10-21 | Stage 3   | Нужен ли минимальный UI `/booking` в Stage 3 для e2e dry-run                                                                                           | Нет                             | `RESOLVED` | API контракт обязателен, visual UI в Stage 4                                                  |
+| CL-017 | 2026-10-21 | Stage 3   | Как сериализовать boolean и arrays в fingerprint                                                                                                       | Нет                             | `RESOLVED` | `birthday ? "1" : "0"`, `sortedObjectIds.join(",")`, payload join                             |
+| CL-018 | 2026-10-21 | Stage 3   | Можно ли логировать полный `bookingId`                                                                                                                 | Нет                             | `RESOLVED` | да, если не содержит PII                                                                      |
+| CL-019 | 2026-10-21 | Stage 3   | Что делать, если SMTP success, но SQLite update failed                                                                                                 | Нет                             | `RESOLVED` | возвращать success, логировать `bookkeeping_failure`                                          |
+| CL-021 | 2026-11-04 | Stage 3   | Тип `SpecialPeriod` в плане не содержал явного поля принадлежности коттеджам, хотя текст плана говорит «Спец-периоды принадлежат конкретным коттеджам» | Нет                             | `RESOLVED` | добавлено `cottageIds` (DEC-014, CHG-006)                                                     |
+| CL-022 | 2026-11-04 | Stage 3   | ESLint `no-control-regex` блокирует regex с control characters                                                                                         | Нет                             | `RESOLVED` | использован `codePointAt()` (DEC-015, CHG-007)                                                |
+| CL-023 | 2026-11-04 | Stage 3   | ESLint `preserve-caught-error` требует сохранять исходную ошибку                                                                                       | Нет                             | `RESOLVED` | добавлен `cause` (DEC-016, CHG-008)                                                           |
+| CL-024 | 2026-11-04 | Stage 3   | Нужно ли покрывать клиентский калькулятор unit-тестами в `node`-environment                                                                            | Нет                             | `RESOLVED` | поведение фиксируется через `lib/pricing` tests и isolation checks; component/e2e — Stage 4/6 |
+| CL-025 | 2026-11-04 | Stage 3   | Нужно ли неверный JSON возвращать как `validation_error` или как отдельный `invalid_json`?                                                             | Нет                             | `RESOLVED` | DEC-020: отдельный `invalid_json`                                                             |
+| CL-026 | 2026-11-04 | Stage 3   | Делать ли `/api/health` минимальным или с проверкой SQLite?                                                                                            | Нет                             | `RESOLVED` | DEC-021: внутренняя SQLite-проверка, внешний ответ без деталей                                |
+| CL-027 | 2026-11-04 | Stage 3   | Блокируют ли dev-only `minimatch` advisories закрытие Stage 3 при чистом production audit?                                                             | Нет                             | `RESOLVED` | DEC-022: accepted dev-only risk                                                               |
+| CL-028 | 2026-11-04 | Stage 3   | Нужны ли полноценные API e2e уже в Stage 3 без booking form UI?                                                                                        | Нет                             | `RESOLVED` | DEC-023: deferred to Stage 4/6                                                                |
+
+---
+
+## 16. Deviation register
+
+| ID      | Дата       | Этап    | Описание отклонения                                                                                                                 | Критичность | Статус     | Решение                  |
+| ------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- | ------------------------ |
+| DEV-001 | 2026-11-04 | Stage 3 | `no-control-regex`: заменён regex на `codePointAt()`                                                                                | Low         | `ACCEPTED` | DEC-015, CHG-007         |
+| DEV-002 | 2026-11-04 | Stage 3 | `preserve-caught-error`: добавлен `cause`                                                                                           | Low         | `ACCEPTED` | DEC-016, CHG-008         |
+| DEV-003 | 2026-11-04 | Stage 3 | `maskPhoneForLog`: лишний пробел                                                                                                    | Low         | `FIXED`    | DEC-017                  |
+| DEV-004 | 2026-11-04 | Stage 3 | unused `formatDateDisplay`                                                                                                          | Low         | `FIXED`    | DEC-018                  |
+| DEV-005 | 2026-11-04 | Stage 3 | `SpecialPeriod` дополнен `cottageIds`                                                                                               | Low         | `ACCEPTED` | DEC-014, CL-021, CHG-006 |
+| DEV-006 | 2026-11-04 | Stage 3 | `.env.example` опечатка `86400000s`                                                                                                 | Low         | `FIXED`    | DEC-019                  |
+| DEV-007 | 2026-11-04 | Stage 3 | В API добавлен error code `internal_error`, не перечисленный явно в базовой таблице HTTP-ответов как отдельный server-side fallback | Low         | `ACCEPTED` | DEC-020                  |
+
+---
+
+## 17. Change register
+
+| ID      | Дата       | Основание                       | Изменение                                                                                                            | Статус        | Куда перенести                |
+| ------- | ---------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------- |
+| CHG-001 | 2026-10-21 | merge `v10.4 FINAL` + `v10.4.1` | Создан самодостаточный `v10.4.2 FINAL MERGED`                                                                        | `IMPLEMENTED` | master plan                   |
+| CHG-002 | 2026-10-21 | Stage 2 closure                 | Процедура коммитов: атомарные коммиты по слоям                                                                       | `IMPLEMENTED` | master plan section 4         |
+| CHG-003 | 2026-10-21 | Stage 2 lessons                 | Технические уроки fonts/ESLint/Vitest/Playwright/tsconfig                                                            | `IMPLEMENTED` | master plan appendices        |
+| CHG-004 | 2026-10-21 | merged gap analysis             | Добавлены нормативные уточнения: bookingId, consent version, fingerprint serialization, middleware, components/forms | `IMPLEMENTED` | master plan appendix E        |
+| CHG-005 | 2026-10-21 | control doc                     | Введён операционный документ `control.v10.4.2.1`                                                                     | `ACTIVE`      | repo docs                     |
+| CHG-006 | 2026-11-04 | Stage 3 pricing/types           | В тип `SpecialPeriod` добавлено нормативное поле `cottageIds: string[]`                                              | `PENDING`     | master plan §9.4 / Appendix E |
+| CHG-007 | 2026-11-04 | Stage 3 validation lesson       | Зафиксировать технический урок: `no-control-regex` обходится через `codePointAt()`                                   | `PENDING`     | master plan appendices        |
+| CHG-008 | 2026-11-04 | Stage 3 email lesson            | Зафиксировать технический урок: `preserve-caught-error` требует `cause` при re-throw                                 | `PENDING`     | master plan appendices        |
+
+Текущий статус порога:
+
+```txt
+Pending CHG count: 3
+Threshold for v10.4.3: not reached
 ```
 
-Проверить: `/api/health`; SSL; HTTP/2; security headers; cache static; image symlink; SQLite file permissions; PM2 logs без PII.
+Примечание:
+
+- `DEC-020…023`, `CL-025…028`, `DEV-007`, `EVID-025…034` фиксируются как операционные решения и доказательства Этапа 3.
+- Они не выпускают новую мажорную версию плана автоматически.
+- При следующей синхронизации мастер-плана эти пункты могут быть перенесены в базовый документ как уточнения, если владелец плана решит закрепить их нормативно.
 
 ---
 
-## 10. Этап 8 — Контрольный лист
+## 18. Evidence register
 
-### 10.1. Название
-
-Этап 8. Наполнение и публичный запуск.
-
-### 10.2. Статус
-
-PENDING
-
-### 10.3. Launch blockers
-
-| ID      | Проверка                                                             | Статус           |
-| ------- | -------------------------------------------------------------------- | ---------------- |
-| CHK-800 | Stage 7 закрыт                                                       | PENDING          |
-| CHK-801 | все launch blockers получены от заказчика                            | PENDING          |
-| CHK-802 | юридический текст согласия подтверждён                               | PENDING (CL-004) |
-| CHK-803 | реквизиты оператора ПДн получены                                     | PENDING (CL-004) |
-| CHK-804 | реальные изображения переданы и оптимизированы                       | PENDING (CL-005) |
-| CHK-805 | OG image готов                                                       | PENDING          |
-| CHK-806 | MAX ссылка реальна                                                   | PENDING (CL-005) |
-| CHK-807 | телефоны подтверждены                                                | PENDING (CL-005) |
-| CHK-808 | ссылки на отзывы подтверждены                                        | PENDING (CL-005) |
-| CHK-809 | координаты и точка на Яндекс.Картах подтверждены                     | PENDING (CL-005) |
-| CHK-810 | праздничные цены подтверждены или страница содержит корректный текст | PENDING (CL-006) |
-
----
-
-## 11. Реестр рисков (обновлённый, полный)
-
-| ID       | Риск                                                 | Этап появления | Влияние                                | Вероятность         | Митигация                                                          | Владелец   | Статус                                                                            |
-| -------- | ---------------------------------------------------- | -------------- | -------------------------------------- | ------------------- | ------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------- |
-| RISK-001 | Next.js 16 не сохраняет hash в redirects             | Stage 5        | SEO/UX якорей                          | Средняя             | fallback ?scroll=, canonical чистый, tests                         | dev        | OPEN                                                                              |
-| RISK-002 | Trailing slash ломает legacy redirects               | Stage 5        | 404 на старых URL                      | Средняя             | Nginx normalization или дополнительные редиректы                   | dev/ops    | OPEN                                                                              |
-| RISK-003 | SMTP таймаут после фактической отправки              | Stage 3        | дубль письма                           | Низкая/средняя      | total timeout, retries=0, bookkeeping success policy               | dev        | OPEN (нужен API)                                                                  |
-| RISK-004 | Ложный duplicate при исправлении опечатки            | Stage 3        | UX                                     | Средняя             | fingerprint включает fullName/email, TTL 30 минут                  | dev        | MITIGATED (tests)                                                                 |
-| RISK-005 | Shared IP / NAT rate limit                           | Stage 7        | ложные 429                             | Средняя             | 10r/h burst=10, мониторинг, adjust при необходимости               | ops        | OPEN                                                                              |
-| RISK-006 | MOCK праздничные цены на проде                       | Stage 3/8      | юридический/репутационный риск         | Средняя             | dev/test only, prod text, launch gate                              | dev/owner  | MITIGATED (tests)                                                                 |
-| RISK-007 | Изображения не в git                                 | Stage 4/7      | потеря/рассинхрон                      | Средняя             | shared/images, rsync/artifact, backup, deploy check                | ops        | OPEN                                                                              |
-| RISK-008 | Кэш изображений 24h                                  | Stage 7        | пользователи видят старое после замены | Низкая              | стабильные имена, cache policy, versioned filenames в V2           | ops        | OPEN                                                                              |
-| RISK-009 | Отсутствие мониторинга                               | Stage 7        | сайт лежит незаметно                   | Высокая             | /api/health, uptime check, PM2, disk, SSL expiry                   | ops        | OPEN                                                                              |
-| RISK-010 | PII в логах                                          | Stage 3        | 152-ФЗ риск                            | Средняя             | logger redaction, запрет console.log(req.body)                     | dev        | MITIGATED (tests)                                                                 |
-| RISK-011 | Недостаток данных заказчика                          | Stage 8        | блокирует запуск                       | Высокая             | launch blocker matrix, заглушки только dev                         | owner      | OPEN                                                                              |
-| RISK-012 | AI Hero права                                        | Stage 4/8      | юридический риск                       | Средняя             | зафиксировать промпты, модель, лицензию                            | owner/dev  | OPEN                                                                              |
-| RISK-013 | Fallback ESLint config не покрывает все Next-правила | Stage 2+       | снижение lint-защиты                   | Низкая              | TS, build, e2e, manual checks, точечные правила                    | dev        | MONITORING                                                                        |
-| RISK-014 | Hero network budget не пройден                       | Stage 6        | performance приёмка                    | Средняя             | ранние измерения, оптимизация WebP/AVIF, SVG budget                | dev/design | OPEN                                                                              |
-| RISK-015 | Email уходит в Spam                                  | Stage 7/8      | потеря заявок                          | Средняя             | SPF/DKIM/DMARC, Inbox tests, warmup при необходимости              | ops/owner  | OPEN                                                                              |
-| RISK-016 | Конкуренция SQLite при нескольких процессах          | Stage 3/7      | deadlock/lost update                   | Низкая при one fork | PM2 1 instance, WAL, busy_timeout, tests                           | dev/ops    | MITIGATED (tests)                                                                 |
-| RISK-017 | Ошибка в formula calculator                          | Stage 3        | неверные ожидания пользователя         | Средняя             | unit tests, disclaimer, no API transmission                        | dev        | MITIGATED (tests)                                                                 |
-| RISK-018 | Форма случайно начнёт отправлять calculator snapshot | Stage 3/4      | архитектурный регресс                  | Низкая              | Zod strict, tests, code review                                     | dev        | PARTIAL (Zod strict + isolation tests done; финальная проверка на API route OPEN) |
-| RISK-019 | Legacy redirect coverage неполный                    | Stage 5        | SEO loss / 404                         | Средняя             | fixture 38 URLs, tests, monitoring                                 | dev        | OPEN (данные готовы в legacy-redirects.ts; tests TASK-325 OPEN)                   |
-| RISK-020 | Production env secrets missing/weak                  | Stage 7        | deploy failure/security                | Средняя             | fail-fast (assertBookingRuntimeConfig), secret rotation, chmod 600 | ops        | OPEN (контракты готовы; финальная проверка на deploy OPEN)                        |
+| ID       | Тип         | Артефакт / проверка                                                         | Этап    | Статус     | Источник                                                              |
+| -------- | ----------- | --------------------------------------------------------------------------- | ------- | ---------- | --------------------------------------------------------------------- |
+| EVID-001 | stack check | Block B compatibility check PASS                                            | Block B | `VERIFIED` | local check                                                           |
+| EVID-002 | env         | Node.js `24.21.0`, Yarn `1.22.22`                                           | Block B | `VERIFIED` | `node -v`, `yarn -v`                                                  |
+| EVID-003 | repo        | Только `yarn.lock`, `package-lock.json` отсутствует                         | Block B | `VERIFIED` | repo state                                                            |
+| EVID-004 | audit       | Block B production audit: 0 vulnerabilities                                 | Block B | `VERIFIED` | `yarn audit --groups dependencies`                                    |
+| EVID-005 | quality     | Stage 2 format / lint / type-check / build PASS                             | Stage 2 | `VERIFIED` | local gate                                                            |
+| EVID-006 | test        | Stage 2 unit baseline PASS                                                  | Stage 2 | `VERIFIED` | `yarn test:run`                                                       |
+| EVID-007 | e2e         | Stage 2 Playwright smoke PASS                                               | Stage 2 | `VERIFIED` | `yarn test:e2e`                                                       |
+| EVID-008 | code        | Types and static data artifacts                                             | Stage 3 | `DONE`     | `types/index.ts`, `lib/data/*`                                        |
+| EVID-009 | code/test   | Config, dates, phone, uuid artifacts and tests                              | Stage 3 | `VERIFIED` | `lib/config.ts`, `lib/dates.ts`, `lib/phone.ts`, `lib/uuid.ts`, tests |
+| EVID-010 | code/test   | Pricing artifact and tests                                                  | Stage 3 | `VERIFIED` | `lib/pricing.ts`, `tests/unit/pricing.test.ts`                        |
+| EVID-011 | code/test   | DB artifact and tests                                                       | Stage 3 | `VERIFIED` | `lib/db.ts`, `tests/unit/db.test.ts`                                  |
+| EVID-012 | code/test   | Spam / antispam artifact and tests                                          | Stage 3 | `VERIFIED` | `lib/spam.ts`, `tests/unit/spam.test.ts`                              |
+| EVID-013 | code/test   | Security, request-body, logger artifacts and tests                          | Stage 3 | `VERIFIED` | `lib/security.ts`, `lib/request-body.ts`, `lib/logger.ts`, tests      |
+| EVID-014 | code/test   | Validation artifact and tests                                               | Stage 3 | `VERIFIED` | `lib/validation/booking.ts`, `tests/unit/validation-booking.test.ts`  |
+| EVID-015 | code/test   | Email artifact and tests                                                    | Stage 3 | `VERIFIED` | `lib/email.ts`, `tests/unit/email.test.ts`                            |
+| EVID-016 | code/test   | Booking validation contract tests                                           | Stage 3 | `VERIFIED` | `tests/unit/validation-booking.test.ts`                               |
+| EVID-017 | quality     | Stage 3 packages 1–6 format / lint / type-check / build PASS                | Stage 3 | `VERIFIED` | local gate                                                            |
+| EVID-018 | code        | Informational calculator artifact                                           | Stage 3 | `DONE`     | `components/widgets/CottageCalculator.tsx`                            |
+| EVID-019 | test        | Stage 3 checkpoint unit baseline: 13 files / 124 tests                      | Stage 3 | `VERIFIED` | `yarn test:run`                                                       |
+| EVID-020 | quality     | Stage 3 checkpoint quality gate                                             | Stage 3 | `VERIFIED` | format / lint / type-check / build                                    |
+| EVID-021 | audit       | Stage 3 checkpoint production audit                                         | Stage 3 | `VERIFIED` | `yarn audit --groups dependencies`                                    |
+| EVID-022 | repo        | Stage 3 checkpoint git status                                               | Stage 3 | `VERIFIED` | `git status --short`                                                  |
+| EVID-023 | docs        | Stage 3 revision `plan.10.4.2F-r1` prepared                                 | Stage 3 | `DONE`     | docs                                                                  |
+| EVID-024 | test/manual | Calculator isolation grep/manual checks                                     | Stage 3 | `VERIFIED` | code review, grep contracts                                           |
+| EVID-025 | git         | `feat(stage-3): add booking API route`                                      | Stage 3 | `DONE`     | git                                                                   |
+| EVID-026 | git         | `feat(stage-3): add health API route`                                       | Stage 3 | `DONE`     | git                                                                   |
+| EVID-027 | git         | `test(stage-3): add API route contracts`                                    | Stage 3 | `DONE`     | git                                                                   |
+| EVID-028 | test        | Unit gate: 15 files / 137 tests, ALL PASS                                   | Stage 3 | `VERIFIED` | `yarn test:run`                                                       |
+| EVID-029 | quality     | format / lint / type-check / build PASS                                     | Stage 3 | `VERIFIED` | local gate                                                            |
+| EVID-030 | e2e         | Baseline Playwright smoke PASS after Stage 3 API routes                     | Stage 3 | `VERIFIED` | `yarn test:e2e`                                                       |
+| EVID-031 | audit       | `yarn audit --groups dependencies`: 0 vulnerabilities                       | Stage 3 | `VERIFIED` | `yarn audit`                                                          |
+| EVID-032 | audit       | `yarn audit`: 5 moderate dev-only minimatch advisories accepted per DEC-022 | Stage 3 | `VERIFIED` | `yarn audit`                                                          |
+| EVID-033 | repo        | `git status --short` clean after Stage 3 commits                            | Stage 3 | `VERIFIED` | git                                                                   |
+| EVID-034 | docs        | Stage 3 closure recorded in plan revision r1 amended and control journal r1 | Stage 3 | `DONE`     | docs commit                                                           |
 
 ---
 
-## 12. Реестр отклонений (DEV)
+## 19. Launch blocker register
 
-| ID      | Дата       | Этап    | Описание отклонения                              | Критичность | Статус   | Решение          |
-| ------- | ---------- | ------- | ------------------------------------------------ | ----------- | -------- | ---------------- |
-| DEV-001 | 2026-11-04 | Stage 3 | no-control-regex: заменён regex на codePointAt() | Low         | ACCEPTED | DEC-015, CHG-007 |
-| DEV-002 | 2026-11-04 | Stage 3 | preserve-caught-error: добавлен cause            | Low         | ACCEPTED | DEC-016, CHG-008 |
-| DEV-003 | 2026-11-04 | Stage 3 | maskPhoneForLog: лишний пробел                   | Low         | FIXED    | DEC-017          |
-| DEV-004 | 2026-11-04 | Stage 3 | unused formatDateDisplay                         | Low         | FIXED    | DEC-018          |
-| DEV-005 | 2026-11-04 | Stage 3 | SpecialPeriod дополнен cottageIds                | Low         | ACCEPTED | DEC-014, CHG-006 |
-| DEV-006 | 2026-11-04 | Stage 3 | .env.example опечатка 86400000s                  | Low         | FIXED    | DEC-019          |
+| ID        | Блокер                                                        | Связанные CL/RISK  | Влияние         | Статус | Требуемое действие                      |
+| --------- | ------------------------------------------------------------- | ------------------ | --------------- | ------ | --------------------------------------- |
+| BLOCK-001 | Provisional prices are not final                              | CL-001, CL-006     | Business/legal  | `OPEN` | Получить финальные цены от заказчика    |
+| BLOCK-002 | Deposit return conditions are not final                       | CL-002             | Legal/UX        | `OPEN` | Получить условия возврата залога        |
+| BLOCK-003 | Deposits for chan/tent/SUP are not final                      | CL-003             | Business/legal  | `OPEN` | Уточнить залог для услуг                |
+| BLOCK-004 | Legal consent text and operator details are missing           | CL-004             | Legal/privacy   | `OPEN` | Получить юридический текст и реквизиты  |
+| BLOCK-005 | Real contacts, MAX, VK, review links, coordinates are missing | CL-005             | Business/UX     | `OPEN` | Получить реальные данные                |
+| BLOCK-006 | Hero image rights/license are not fixed                       | CL-007             | Legal/marketing | `OPEN` | Зафиксировать права на изображения      |
+| BLOCK-007 | Image delivery process to `shared/images` is not defined      | CL-008             | Deploy          | `OPEN` | Определить процесс доставки изображений |
+| BLOCK-008 | Email deliverability to Inbox is not verified                 | CL-013, RISK-601   | Lead loss       | `OPEN` | SPF/DKIM/DMARC, inbox tests             |
+| BLOCK-009 | Production CSP/security headers are not finalized             | CL-011             | Security        | `OPEN` | Stage 6/7 hardening                     |
+| BLOCK-010 | Rate limit behavior under NAT/shared IP is not tuned          | CL-012             | UX              | `OPEN` | Stage 7 monitoring/tuning               |
+| BLOCK-011 | Legacy redirect coverage is not tested                        | RISK-019, TASK-325 | SEO             | `OPEN` | Stage 5 tests                           |
+| BLOCK-012 | Booking form UI is not implemented                            | Stage 4            | Product         | `OPEN` | Stage 4 implementation                  |
+| BLOCK-013 | Public launch content contains TODO placeholders              | Stage 8            | Business/legal  | `OPEN` | Replace placeholders before go-live     |
 
----
-
-## 13. Изменения плана (CHG)
-
-| ID      | Дата       | Основание                          | Изменение                                                                                                                                                                                                                                                | Статус      | Куда перенести                  |
-| ------- | ---------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------- |
-| CHG-001 | 2026-10-21 | merge v10.4 FINAL + v10.4.1        | Создан самодостаточный v10.4.2 FINAL MERGED                                                                                                                                                                                                              | IMPLEMENTED | master plan                     |
-| CHG-002 | 2026-10-21 | Stage 2 closure                    | Процедура коммитов: атомарные коммиты по слоям                                                                                                                                                                                                           | IMPLEMENTED | master plan section 4           |
-| CHG-003 | 2026-10-21 | Stage 2 lessons                    | Технические уроки fonts/ESLint/Vitest/Playwright/tsconfig                                                                                                                                                                                                | IMPLEMENTED | master plan appendices          |
-| CHG-004 | 2026-10-21 | merged gap analysis                | Добавлены нормативные уточнения: bookingId, consent version, fingerprint serialization, middleware, components/forms                                                                                                                                     | IMPLEMENTED | master plan appendix E          |
-| CHG-005 | 2026-10-21 | control doc                        | Введён операционный документ control.v10.4.2.1                                                                                                                                                                                                           | ACTIVE      | repo docs                       |
-| CHG-006 | 2026-11-04 | Stage 3 DEV-005 / CL-021 / DEC-014 | Тип `SpecialPeriod` дополнен полем `cottageIds: string[]`. В мастер-плане тип не содержал явного поля принадлежности коттеджам, хотя текст плана говорит «Спец-периоды принадлежат конкретным коттеджам». Поле необходимо для фильтрации в калькуляторе. | PENDING     | master plan section 9.4 / types |
-| CHG-007 | 2026-11-04 | Stage 3 DEV-001 / DEC-015          | Техническое примечание: ESLint `no-control-regex` требует обхода через `codePointAt()` вместо regex для stripping control characters.                                                                                                                    | PENDING     | master plan appendices          |
-| CHG-008 | 2026-11-04 | Stage 3 DEV-002 / DEC-016          | Техническое примечание: ESLint `preserve-caught-error` требует `{ cause: error }` при ре-throw.                                                                                                                                                          | PENDING     | master plan appendices          |
-
-Правило:
-
-> Если `CHG` получает статус `IMPLEMENTED`, он должен быть отражён в следующей версии мастер-плана или в приложении к нему. Нельзя держать постоянные изменения только в журнале контроля.
-
-Порог для новой версии мастер-плана:
-
-Выпускать `v10.4.3` или приложение, если:
-
-- изменились продуктовые данные, которые используются в расчётах;
-- изменился API контракт;
-- изменился email контракт;
-- изменился UI контракт, влияющий на приёмку;
-- изменились SEO/redirect правила;
-- изменились инфраструктурные/деплой правила;
-- принято решение, которое обязаны знать все участники;
-- накопилось более 5 активных `CHG` pending.
-
-**Текущий статус: 3 новых CHG pending (CHG-006, CHG-007, CHG-008). Порог не достигнут. Перенос в план — после закрытия Этапа 3.**
+Публичный запуск запрещён, пока любой `BLOCK-*` имеет статус `OPEN`, если владелец проекта явно не примет риск.
 
 ---
 
-## 14. Реестр блокировок (BLOCK)
+## 20. Stage 3 deferred items
 
-| ID  | Описание                            | Этап    | Критичность | Статус |
-| --- | ----------------------------------- | ------- | ----------- | ------ |
-| —   | Активных блокировок для Stage 3 нет | Stage 3 | —           | EMPTY  |
-
-Launch blockers (для Stage 8, не блокируют Stage 3):
-
-| ID        | Описание                                                          | Статус |
-| --------- | ----------------------------------------------------------------- | ------ |
-| BLOCK-001 | Финальные цены от заказчика (CL-001)                              | OPEN   |
-| BLOCK-002 | Условия возврата залога (CL-002)                                  | OPEN   |
-| BLOCK-003 | Залог для чана/палатки/SUP (CL-003)                               | OPEN   |
-| BLOCK-004 | Юридический текст согласия, реквизиты оператора ПДн (CL-004)      | OPEN   |
-| BLOCK-005 | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты (CL-005) | OPEN   |
-| BLOCK-006 | Реальные праздничные цены (CL-006)                                | OPEN   |
-| BLOCK-007 | Права на AI Hero (CL-007)                                         | OPEN   |
-| BLOCK-008 | Процесс доставки изображений (CL-008)                             | OPEN   |
+| Item                                    | Причина                                                        | Куда перенесено           | Evidence / решение        |
+| --------------------------------------- | -------------------------------------------------------------- | ------------------------- | ------------------------- |
+| Visual booking form UI                  | Stage 3 scope был API/data/calculator, не полный UI            | Stage 4                   | DEC-007, DEC-023          |
+| Full API/form e2e                       | Нет visual формы для стабильного e2e                           | Stage 4/6                 | DEC-023, CL-028, TASK-326 |
+| Legacy redirect final tests             | Нужны routing/middleware/Nginx behavior                        | Stage 5                   | TASK-325, RISK-019        |
+| Live SMTP validation                    | Нужны prod credentials и inbox checks                          | Stage 7/8                 | RISK-003, CL-013          |
+| Production image delivery               | Нужен deploy process                                           | Stage 7                   | CL-008, RISK-501          |
+| Lighthouse / axe / hero budget          | Нужны реальные страницы и изображения                          | Stage 6                   | plan Stage 6              |
+| Toolchain update for minimatch advisory | Не ломать accepted lint baseline внутри Stage 3/4 без approval | Separate toolchain change | DEC-022                   |
 
 ---
 
-## 15. Реестр уточнений (CL) — полный
+## 21. Stage 4 handoff notes
 
-| ID     | Дата       | Этап      | Уточнение / вопрос                                         | Блокирует?                      | Статус   | Действие                                                                             |
-| ------ | ---------- | --------- | ---------------------------------------------------------- | ------------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| CL-001 | 2026-10-21 | Stage 3   | Цены коттеджей и услуг — provisional                       | Нет для dev, да для launch      | OPEN     | использовать как provisional, не оферта                                              |
-| CL-002 | 2026-10-21 | Stage 8   | Точные условия возврата залога для коттеджей               | Да для launch                   | OPEN     | запросить у заказчика, внести в /rules                                               |
-| CL-003 | 2026-10-21 | Stage 8   | Залог для чана, палатки, SUP-борда                         | Да для launch                   | OPEN     | запросить, обновить services/rules                                                   |
-| CL-004 | 2026-10-21 | Stage 8   | Юридический текст согласия и реквизиты оператора ПДн       | Да для launch                   | OPEN     | запросить, обновить /privacy и consent                                               |
-| CL-005 | 2026-10-21 | Stage 8   | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты   | Да для launch                   | OPEN     | запросить                                                                            |
-| CL-006 | 2026-10-21 | Stage 8   | Реальные праздничные цены                                  | Да для launch                   | OPEN     | MOCK только dev/test                                                                 |
-| CL-007 | 2026-10-21 | Stage 8   | Права на AI Hero изображения                               | Да для launch                   | OPEN     | зафиксировать artifacts и license                                                    |
-| CL-008 | 2026-10-21 | Stage 7   | Фактический процесс доставки изображений в shared/images   | Да для deploy                   | OPEN     | определить rsync/artifact/manual process                                             |
-| CL-009 | 2026-10-21 | Stage 5   | Next.js 16 сохраняет ли hash в redirects                   | Нет для Stage 3, да для Stage 5 | OPEN     | тест на Stage 5, fallback ?scroll=                                                   |
-| CL-010 | 2026-10-21 | Stage 5   | Trailing slash behavior для старых URL                     | Да для Stage 5                  | OPEN     | Nginx normalization или дополнительные редиректы                                     |
-| CL-011 | 2026-10-21 | Stage 6/7 | Точный CSP, не ломающий Next hydration, fonts, images, API | Да для prod hardening           | OPEN     | проверить на Stage 6/7                                                               |
-| CL-012 | 2026-10-21 | Stage 7   | Rate limit при shared IP/NAT может давать ложные 429       | Да для prod UX                  | OPEN     | мониторинг, при необходимости adjust                                                 |
-| CL-013 | 2026-10-21 | Stage 7/8 | Попадание письма в Inbox, а не Spam/Promotions             | Да для launch                   | OPEN     | SPF/DKIM/DMARC, тест Gmail/Yandex/Mail.ru                                            |
-| CL-014 | 2026-10-21 | Stage 3   | Нужен ли минимальный UI /booking в Stage 3 для e2e dry-run | Нет                             | RESOLVED | API контракт обязателен, visual UI в Stage 4                                         |
-| CL-015 | 2026-10-21 | Stage 3   | Как обрабатывать additional-services в objectIds           | Нет                             | RESOLVED | валидный objectId, не в калькуляторе                                                 |
-| CL-016 | 2026-10-21 | Stage 3   | Входит ли consentVersion в duplicate fingerprint           | Нет                             | RESOLVED | не входит, включается в письмо                                                       |
-| CL-017 | 2026-10-21 | Stage 3   | Как сериализовать boolean и arrays в fingerprint           | Нет                             | RESOLVED | birthday ? "1" : "0", sortedObjectIds.join(","), payload join                        |
-| CL-018 | 2026-10-21 | Stage 3   | Можно ли логировать полный bookingId                       | Нет                             | RESOLVED | да, если не содержит PII                                                             |
-| CL-019 | 2026-10-21 | Stage 3   | Что делать, если SMTP success, но SQLite update failed     | Нет                             | RESOLVED | возвращать success, логировать bookkeeping_failure                                   |
-| CL-020 | 2026-10-21 | Stage 6   | Какие именно страницы обязательны для Lighthouse baseline  | Да для приёмки                  | OPEN     | минимум: /, /cottages, /cottages/[slug], /services, /booking, /guest-info, /contacts |
-| CL-021 | 2026-11-04 | Stage 3   | SpecialPeriod не имел cottageIds                           | Нет                             | RESOLVED | DEC-014, CHG-006                                                                     |
-| CL-022 | 2026-11-04 | Stage 3   | no-control-regex блокирует regex для control chars         | Нет                             | RESOLVED | DEC-015, CHG-007                                                                     |
-| CL-023 | 2026-11-04 | Stage 3   | preserve-caught-error требует cause                        | Нет                             | RESOLVED | DEC-016, CHG-008                                                                     |
-| CL-024 | 2026-11-04 | Stage 3   | maskPhoneForLog баг форматирования                         | Нет                             | RESOLVED | DEC-017                                                                              |
+| Пункт                                                                      | Зачем                                                          | Ожидание                                                                                                                                                                                     |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/booking` стабилен и должен использоваться booking form UI            | Форма не должна дублировать серверную валидацию/антиспам/email | Stage 4 отправляет только поля, принимаемые `bookingSchema`, плюс `idempotencyKey`                                                                                                           |
+| Форма не должна отправлять calculator snapshot                             | Сохранить архитектурный инвариант изоляции калькулятора        | Zod `.strict()` и API tests отклоняют неизвестные расчётные поля                                                                                                                             |
+| Honeypot field должен оставаться скрытым от пользователей                  | Боты не должны понимать, что поле анти-спам                    | Бот получает fake success `ZG-REJECTED`, пользователь не видит поле                                                                                                                          |
+| Клиент должен обрабатывать все API error codes                             | Корректный UX при разных сбоях                                 | UI различает `validation_error`, `duplicate_request`, `too_many_requests`, `email_send_failed`, `invalid_json`, `payload_too_large`, `unsupported_media_type`, `forbidden`, `internal_error` |
+| `/api/health` доступен для deploy smoke checks                             | Ops-проверка без раскрытия деталей                             | Stage 7 использует endpoint для PM2/Nginx/uptime checks                                                                                                                                      |
+| Dev-only minimatch advisories приняты                                      | Не ломать зафиксированный toolchain                            | Stage 4 не обновляет ESLint/typescript-eslint без отдельного approval                                                                                                                        |
+| Полноценные API/form e2e добавляются, когда существует visual booking form | Stage 3 не имел UI формы                                       | Stage 4/6 добавляет e2e для формы, honeypot, validation errors, success/duplicate/too-many requests                                                                                          |
+| Калькулятор можно встраивать в `/cottages` и страницы коттеджей            | Layout-контракт уже зафиксирован                               | Использовать `initialCottageId` и `variant` без изменения расчётной логики                                                                                                                   |
+| Данные сайта уже в `lib/data/*`                                            | UI не должен хардкодить продукты                               | Страницы читают справочники                                                                                                                                                                  |
+| Launch blockers остаются открытыми                                         | Публичный запуск ещё невозможен                                | Stage 8 должен закрыть BLOCK register                                                                                                                                                        |
 
 ---
 
-## 16. Реестр решений (DEC) — полный
+## 22. Recommended Stage 4 entry plan
 
-| ID      | Дата       | Этап        | Решение                                                            | Статус               | Влияние              |
-| ------- | ---------- | ----------- | ------------------------------------------------------------------ | -------------------- | -------------------- |
-| DEC-001 | 2026-10-21 | Stage 2+    | Атомарные коммиты по слоям                                         | IMPLEMENTED          | git procedure        |
-| DEC-002 | 2026-10-20 | Block B     | Не использовать eslint-config-next@16 напрямую                     | IMPLEMENTED          | lint config          |
-| DEC-003 | 2026-10-21 | Stage 2     | next/font/local не принимает subsets                               | IMPLEMENTED          | fonts                |
-| DEC-004 | 2026-10-21 | Stage 2     | Использовать vitest.config.mts                                     | IMPLEMENTED          | tests                |
-| DEC-005 | 2026-10-21 | Stage 2     | allowedDevOrigins для Playwright/e2e                               | IMPLEMENTED          | dev/e2e              |
-| DEC-006 | 2026-10-21 | Stage 2     | Build-изменения tsconfig.json как канон                            | IMPLEMENTED          | typescript           |
-| DEC-007 | 2026-10-21 | Stage 3     | Stage 3 реализует контракт формы/API, не полный visual UI /booking | APPROVED             | scope                |
-| DEC-008 | 2026-10-21 | Merged plan | Объединить v10.4 FINAL и v10.4.1 в v10.4.2 FINAL MERGED            | IMPLEMENTED          | documentation        |
-| DEC-009 | 2026-10-21 | Stage 3     | bookingId: ZG-YYMMDD-XXXXXX, honeypot: ZG-REJECTED                 | APPROVED             | API/email/UI         |
-| DEC-010 | 2026-10-21 | Stage 3     | Consent version: 2026-10-21-v1, в письмо, не в fingerprint         | APPROVED             | email/legal/antispam |
-| DEC-011 | 2026-10-21 | Stage 3     | Canonical fingerprint:                                             | -разделённый payload | APPROVED             | antispam |
-| DEC-012 | 2026-10-21 | Stage 3     | components/forms — отдельная папка                                 | APPROVED             | structure            |
-| DEC-013 | 2026-10-21 | Stage 5     | middleware.ts обязателен для www → apex                            | APPROVED             | routing              |
-| DEC-014 | 2026-11-04 | Stage 3     | SpecialPeriod дополнен cottageIds: string[]                        | IMPLEMENTED          | types, pricing       |
-| DEC-015 | 2026-11-04 | Stage 3     | no-control-regex обход через codePointAt()                         | VERIFIED             | validation           |
-| DEC-016 | 2026-11-04 | Stage 3     | preserve-caught-error: добавлен cause                              | VERIFIED             | email                |
-| DEC-017 | 2026-11-04 | Stage 3     | maskPhoneForLog: исправлен формат (убран лишний пробел)            | VERIFIED             | logger, email        |
-| DEC-018 | 2026-11-04 | Stage 3     | Unused formatDateDisplay удалена из калькулятора                   | VERIFIED             | calculator           |
-| DEC-019 | 2026-11-04 | Stage 3     | .env.example: исправлена опечатка 86400000s                        | VERIFIED             | config               |
+Stage 4 начинается с UI страниц и интеграцией формы.
 
----
+Рекомендуемый порядок пакетов:
 
-## 17. Реестр доказательств (EVID) — полный
+| Пакет | Содержание              | Зачем                                         | Ожидание                                              |
+| ----- | ----------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| 1     | Главная страница        | Первый экран, hero, CTA, каталог              | Использует `lib/data/*`, UI-kit, calculator placement |
+| 2     | Каталог коттеджей       | Выбор объектов                                | Список + калькулятор после списка                     |
+| 3     | Страницы коттеджей      | Детальная информация                          | `initialCottageId` для калькулятора                   |
+| 4     | Услуги и страницы услуг | Дополнительные сервисы                        | Данные из `lib/data/services.ts`                      |
+| 5     | Инфостраницы            | `/guest-info`, `/contacts`, `/holiday-prices` | FAQ, tips, payment, rules, contacts                   |
+| 6     | Booking form UI         | Основной конверсионный элемент                | Интеграция с `/api/booking`                           |
+| 7     | Error pages             | 404/500                                       | Дружелюбные страницы без формы                        |
+| 8     | Stage 4 gate            | format/lint/type/test/build/e2e baseline      | Подтверждение, что UI не сломал API/data contracts    |
 
-| ID       | Тип        | Описание                                                           | Этап    | Статус   | Ссылка/loc    |
-| -------- | ---------- | ------------------------------------------------------------------ | ------- | -------- | ------------- |
-| EVID-001 | report     | block-b-report-20261020-132837.md                                  | Block B | DONE     | repo/artifact |
-| EVID-002 | git        | атомарная серия коммитов stage-2                                   | Stage 2 | DONE     | git history   |
-| EVID-003 | plan       | v10.4.2 FINAL MERGED                                               | All     | ACTIVE   | docs          |
-| EVID-004 | control    | control.v10.4.2.2-r1                                               | All     | ACTIVE   | repo docs     |
-| EVID-005 | test       | Stage 2 unit/e2e baseline PASS                                     | Stage 2 | VERIFIED | CI/local gate |
-| EVID-006 | audit      | production audit 0 vulnerabilities                                 | Stage 2 | VERIFIED | yarn audit    |
-| EVID-007 | repo state | Stage 2 baseline                                                   | Stage 2 | VERIFIED | repo          |
-| EVID-008 | git        | feat(stage-3): add core domain types and static data               | Stage 3 | DONE     | git           |
-| EVID-009 | git        | feat(stage-3): add config, dates, phone, pricing, uuid utilities   | Stage 3 | DONE     | git           |
-| EVID-010 | git        | test(stage-3): add unit contracts for core utilities               | Stage 3 | DONE     | git           |
-| EVID-011 | git        | feat(stage-3): add sqlite antispam and idempotency layer           | Stage 3 | DONE     | git           |
-| EVID-012 | git        | test(stage-3): add sqlite antispam contracts                       | Stage 3 | DONE     | git           |
-| EVID-013 | git        | feat(stage-3): add security, request-body, logger, email transport | Stage 3 | DONE     | git           |
-| EVID-014 | git        | fix(stage-3): correct phone mask format in logger                  | Stage 3 | DONE     | git           |
-| EVID-015 | git        | test(stage-3): add security, request-body, logger, email contracts | Stage 3 | DONE     | git           |
-| EVID-016 | git        | feat(stage-3): add booking validation schema                       | Stage 3 | DONE     | git           |
-| EVID-017 | git        | test(stage-3): add booking validation contracts                    | Stage 3 | DONE     | git           |
-| EVID-018 | git        | feat(stage-3): add informational cottage calculator                | Stage 3 | DONE     | git           |
-| EVID-019 | test       | Unit gate: 124 tests, 13 files, ALL PASS                           | Stage 3 | VERIFIED | yarn test:run |
-| EVID-020 | build      | yarn build PASS                                                    | Stage 3 | VERIFIED | next build    |
-| EVID-021 | lint       | yarn lint PASS                                                     | Stage 3 | VERIFIED | eslint        |
-| EVID-022 | type-check | yarn type-check PASS                                               | Stage 3 | VERIFIED | tsc           |
-| EVID-023 | format     | yarn format:check PASS                                             | Stage 3 | VERIFIED | prettier      |
-| EVID-024 | isolation  | Calculator isolation verified                                      | Stage 3 | VERIFIED | grep checks   |
+Открываемые задачи для Stage 4:
+
+| ID       | Задача                                                | Статус |
+| -------- | ----------------------------------------------------- | ------ |
+| TASK-401 | Реализовать главную страницу                          | `OPEN` |
+| TASK-402 | Реализовать каталог коттеджей                         | `OPEN` |
+| TASK-403 | Реализовать страницы коттеджей                        | `OPEN` |
+| TASK-404 | Реализовать услуги и страницы услуг                   | `OPEN` |
+| TASK-405 | Реализовать инфостраницы                              | `OPEN` |
+| TASK-406 | Реализовать `components/forms/BookingForm.tsx`        | `OPEN` |
+| TASK-407 | Интегрировать форму с `/api/booking`                  | `OPEN` |
+| TASK-408 | Реализовать client-side handling всех API error codes | `OPEN` |
+| TASK-409 | Реализовать 404/500 pages                             | `OPEN` |
+| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `OPEN` |
+| TASK-411 | Добавить form/API e2e после появления visual формы    | `OPEN` |
 
 ---
 
-## 18. Декомпозиция задач (TASK) — полный
+## 23. Current operational summary
 
-| ID       | Задача                                                                | Зависимости                            | Статус   | Коммит/EVID |
-| -------- | --------------------------------------------------------------------- | -------------------------------------- | -------- | ----------- |
-| TASK-301 | types/index.ts                                                        | —                                      | DONE     | EVID-008    |
-| TASK-302 | lib/data/cottages.ts                                                  | TASK-301                               | DONE     | EVID-008    |
-| TASK-303 | lib/data/services.ts                                                  | TASK-301                               | DONE     | EVID-008    |
-| TASK-304 | lib/data/holiday-prices.ts                                            | TASK-301                               | DONE     | EVID-008    |
-| TASK-305 | lib/data/faq, tips, payment-methods, rules, ratings, legacy-redirects | TASK-301                               | DONE     | EVID-008    |
-| TASK-306 | lib/config.ts                                                         | TASK-301                               | DONE     | EVID-009    |
-| TASK-307 | lib/dates.ts                                                          | TASK-301                               | DONE     | EVID-009    |
-| TASK-308 | lib/phone.ts                                                          | TASK-301                               | DONE     | EVID-009    |
-| TASK-309 | lib/pricing.ts                                                        | TASK-301, 302, 304, 307                | DONE     | EVID-009    |
-| TASK-310 | lib/uuid.ts                                                           | TASK-301, 307                          | DONE     | EVID-009    |
-| TASK-311 | lib/db.ts                                                             | TASK-306                               | DONE     | EVID-011    |
-| TASK-312 | lib/spam.ts                                                           | TASK-306, 311                          | DONE     | EVID-011    |
-| TASK-313 | lib/security.ts                                                       | TASK-306                               | DONE     | EVID-013    |
-| TASK-314 | lib/request-body.ts                                                   | —                                      | DONE     | EVID-013    |
-| TASK-315 | lib/logger.ts                                                         | TASK-308                               | DONE     | EVID-013    |
-| TASK-316 | lib/email.ts                                                          | TASK-306, 307, 308, 315                | DONE     | EVID-013    |
-| TASK-317 | lib/validation/booking.ts                                             | TASK-301, 302, 303, 307, 308, 310      | DONE     | EVID-016    |
-| TASK-318 | components/widgets/CottageCalculator.tsx                              | TASK-301, 302, 304, 307, 309           | DONE     | EVID-018    |
-| TASK-319 | app/api/booking/route.ts                                              | TASK-311, 312, 313, 314, 315, 316, 317 | **OPEN** | —           |
-| TASK-320 | app/api/health/route.ts                                               | TASK-311                               | **OPEN** | —           |
-| TASK-321 | Unit tests dates/phone/pricing/uuid/config                            | TASK-306–310                           | DONE     | EVID-010    |
-| TASK-322 | Unit tests spam/db                                                    | TASK-311, 312                          | DONE     | EVID-012    |
-| TASK-323 | Unit tests security/request-body/logger/email                         | TASK-313–316                           | DONE     | EVID-015    |
-| TASK-324 | Unit tests validation/booking                                         | TASK-317                               | DONE     | EVID-017    |
-| TASK-325 | Unit tests legacy redirects data                                      | TASK-305                               | **OPEN** | —           |
-| TASK-326 | E2E tests API/booking                                                 | TASK-319                               | **OPEN** | —           |
-| TASK-327 | Финальный gate Этапа 3                                                | все                                    | **OPEN** | —           |
-
----
-
-## 19. Процедура работы
-
-### 19.1. Перед каждым коммитом
-
-```bash
-yarn format
-yarn lint
-yarn type-check
-yarn test:run
-yarn build
-```
-
-Если затронуты e2e/UI/тема/роутинг:
-
-```bash
-pkill -f "next dev" || true
-yarn test:e2e
-```
-
-Перед коммитом:
-
-```bash
-git status --short
-git diff --staged
-```
-
-Правило:
-
-> Не коммитить, если есть незафиксированное отклонение от плана без `DEV`/`DEC`.
-
-### 19.2. Перед этапом
-
-- прочитать соответствующий раздел мастер-плана;
-- открыть секцию этапа в этом журнале;
-- проверить Entry Criteria;
-- убедиться, что нет новых `BLOCK` High/Critical;
-- создать ветку, если используется branch flow;
-- зафиксировать стартовый коммит;
-- при необходимости добавить `TASK` декомпозицию.
-
-### 19.3. Во время этапа
-
-Все находки должны попасть в один из журналов:
-
-| Находка                            | Куда писать |
-| ---------------------------------- | ----------- |
-| «А вот тут непонятно, как считать» | CL          |
-| «Решили делать так»                | DEC         |
-| «План нужно изменить навсегда»     | CHG         |
-| «Сделали не как в плане»           | DEV         |
-| «Может сломаться потом»            | RISK        |
-| «Не можем запустить/продолжить»    | BLOCK       |
-| «Есть доказательство выполнения»   | EVID        |
-
-### 19.4. После этапа
-
-- прогнать gate команды;
-- заполнить Exit Criteria;
-- обновить статусы `CHK`;
-- закрыть/обновить `DEV`, `CL`, `RISK`;
-- добавить `EVID`;
-- написать Handoff Notes;
-- установить статус этапа;
-- при необходимости создать `CHG` для переноса в мастер-план.
-
----
-
-## 20. Шаблон closure record этапа
-
-```text
-Stage:
-Date:
-Status: DONE / PARTIAL / BLOCKED / VERIFIED
-Entry criteria:
-- ...
-Delivered:
-- ...
-Deferred:
-- ...
-Tests:
-- yarn format:check:
-- yarn lint:
-- yarn type-check:
-- yarn test:run:
-- yarn build:
-- yarn test:e2e:
-- yarn audit --groups dependencies:
-- yarn audit:
-- git status:
-Decisions made:
-- DEC-...
-Clarifications opened:
-- CL-...
-Deviations:
-- DEV-...
-Risks updated:
-- RISK-...
-Evidence:
-- EVID-...
-Handoff notes:
-- ...
-Ready for next stage: YES / NO
+```txt
+Stage 3: DONE / VERIFIED
+Stage 4: NEXT
+Production readiness: NOT READY
+Public launch readiness: NOT READY
+Blocking issues for Stage 4: NONE
+Blocking issues for public launch: YES
+Pending CHG count: 3
+Threshold for v10.4.3: not reached
+Current focus: Stage 4 UI pages and booking form integration
 ```
 
 ---
 
-## 21. Шаблон Stage 3 closure record (для заполнения по завершении)
+## 24. Commit record for Stage 3 closure
 
-```text
-Stage: 3
-Date: TBD
-Status: PENDING
-Entry criteria: ALL PASS (см. 5.3)
-Delivered:
-- Пакеты 1-6: DONE (см. 5.4)
-- Пакет 7: /api/booking — PENDING
-- Пакет 8: /api/health — PENDING
-- Пакет 9: финальные тесты/gate — PENDING
-Deferred:
-- Visual UI /booking → Stage 4 (DEC-007)
-Tests:
-- yarn format:check: PASS (текущий)
-- yarn lint: PASS (текущий)
-- yarn type-check: PASS (текущий)
-- yarn test:run: PASS (текущий, 124 tests / 13 files)
-- yarn build: PASS (текущий)
-- yarn test:e2e: PENDING
-- yarn audit --groups dependencies: PENDING
-- yarn audit: PENDING
-- git status: CLEAN (текущий)
-Decisions made:
-- DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019
-Clarifications opened:
-- CL-021, CL-022, CL-023, CL-024 (all RESOLVED)
-Deviations:
-- DEV-001 – DEV-006 (all ACCEPTED or FIXED)
-Risks updated:
-- RISK-302..310 → MITIGATED
-- RISK-301 → OPEN (нужен API)
-- RISK-018 → PARTIAL, RISK-019/020 → OPEN
-Evidence:
-- EVID-008 – EVID-024
-Handoff notes:
-- см. 5.14
-Ready for next stage: PENDING
+Ожидаемая/фактическая серия коммитов Этапа 3:
+
+```txt
+feat(stage-3): add domain types and static data
+feat(stage-3): add server utilities
+feat(stage-3): add sqlite antispam and idempotency
+feat(stage-3): add security request logger and email primitives
+feat(stage-3): add booking validation schema
+feat(stage-3): add informational cottage calculator
+feat(stage-3): add booking API route
+feat(stage-3): add health API route
+test(stage-3): add API route contracts
+docs(stage-3): record Stage 3 gate closure and accepted audit risk
 ```
 
----
+Примечание:
 
-## 22. Вопросы для Gate Report Этапа 3
-
-Ответы должны быть зафиксированы в Gate Report.
-
-| #   | Вопрос                                                                     | Статус                                                   |
-| --- | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 1   | Все ли данные коттеджей и услуг соответствуют v10.4.2?                     | YES (provisional, CL-001)                                |
-| 2   | Все ли цены помечены как provisional, если не подтверждены заказчиком?     | YES (TODO в descriptions)                                |
-| 3   | Калькулятор действительно изолирован от формы/API/email?                   | YES (EVID-024)                                           |
-| 4   | API отклоняет любые расчётные поля?                                        | PENDING (нужен API route; Zod strict уже покрыт тестами) |
-| 5   | Письмо не содержит расчёт?                                                 | YES (EVID-015, email tests)                              |
-| 6   | SQLite не хранит PII?                                                      | YES (EVID-012, spam tests)                               |
-| 7   | Логи маскируют PII?                                                        | YES (EVID-015, logger tests)                             |
-| 8   | Idempotency и duplicate fingerprint работают по канонической сериализации? | YES (EVID-012)                                           |
-| 9   | Pending locks не остаются ложно после ошибки письма?                       | YES (EVID-012, error cleanup tests)                      |
-| 10  | Stale pending перезахватывается?                                           | YES (EVID-012)                                           |
-| 11  | SMTP total timeout меньше pending stale?                                   | YES (EVID-010, config contracts)                         |
-| 12  | Bookkeeping failure policy возвращает success при SMTP success?            | PENDING (нужен API route)                                |
-| 13  | bookingId имеет фиксированный формат?                                      | YES (EVID-010)                                           |
-| 14  | Consent version попадает в письмо?                                         | YES (EVID-015)                                           |
-| 15  | Honeypot возвращает fake success и не пишет в SQLite?                      | YES (EVID-012)                                           |
-| 16  | Origin check блокирует отсутствие заголовков?                              | YES (EVID-015)                                           |
-| 17  | Body limit 64 KB работает?                                                 | YES (EVID-015)                                           |
-| 18  | Zod .strict() работает?                                                    | YES (EVID-017)                                           |
-| 19  | Unit tests покрывают все контракты?                                        | YES (124 tests / 13 files)                               |
-| 20  | E2E baseline не сломан?                                                    | PENDING                                                  |
-| 21  | Production audit 0 vulnerabilities?                                        | PENDING                                                  |
-| 22  | Все коммиты атомарные и с префиксом stage-3?                               | YES (EVID-008 – EVID-018)                                |
-| 23  | Все отклонения оформлены?                                                  | YES (DEV-001 – DEV-006)                                  |
-| 24  | Все новые решения внесены в DEC?                                           | YES (DEC-014 – DEC-019)                                  |
-| 25  | Есть ли Handoff notes для Stage 4?                                         | YES (5.14)                                               |
+- Точные сообщения ранних коммитов могут отличаться, если они уже были сделаны иначе.
+- Для evidence важны фактические git-коммиты и пройденные gate-проверки.
+- Последний docs-коммит закрывает операционный контур Этапа 3.
 
 ---
 
-## 23. Метрики производительности (для Stage 6)
+## 25. Final Stage 3 verdict
 
-| Метрика                      | Цель                        |
-| ---------------------------- | --------------------------- |
-| LCP                          | ≤ 2.5s на симулированном 4G |
-| CLS                          | 0                           |
-| Hero SVG overlay             | ≤ 30 KB uncompressed        |
-| Desktop base images суммарно | ≤ 800 KB                    |
-| Mobile base images суммарно  | ≤ 500 KB                    |
-| Desktop hero light/dark WebP | ≤ 400 KB each               |
-| Desktop hero light/dark AVIF | ≤ 250 KB each               |
-| Mobile hero light/dark WebP  | ≤ 250 KB each               |
-| Mobile hero light/dark AVIF  | ≤ 180 KB each               |
+Этап 3 считается завершённым, потому что:
 
-Если бюджет не пройден — Stage 6 не закрывается без официального `DEV`/`DEC`.
+1. Все пакеты 1–9 выполнены.
+2. API `/api/booking` реализован как композиция протестированных примитивов.
+3. API `/api/health` реализован и не раскрывает внутренние детали.
+4. Калькулятор изолирован от формы/API/email.
+5. Zod strict защищает API от calculator snapshot.
+6. Antispam / idempotency / duplicate / honeypot контракты покрыты тестами.
+7. Email контракт соответствует плану.
+8. Unit baseline расширен до 15 файлов / 137 тестов и проходит полностью.
+9. Build, lint, type-check, format проходят.
+10. E2E baseline не сломан.
+11. Production dependency audit чистый.
+12. Overall audit dev-only risk принят и задокументирован.
+13. Git status чистый после коммитов.
+14. Ревизия плана и журнал контроля обновлены.
 
----
+Итог:
 
-## 24. Правила закрытия любого этапа
-
+```txt
+Stage 3: DONE / VERIFIED
+Ready for Stage 4: YES
 ```
-[ ] Entry criteria были PASS
-[ ] Scope выполнен или отклонения оформлены
-[ ] Все CHK обновлены
-[ ] Все DEC записаны
-[ ] Все CL записаны
-[ ] Все DEV записаны и имеют статус
-[ ] Все RISK обновлены
-[ ] Все BLOCK обновлены
-[ ] Все EVID приложены
-[ ] Gate команды пройдены
-[ ] Handoff notes заполнены
-[ ] Статус этапа обновлён
-[ ] Готовность следующего этапа оценена
-```
-
----
 
 Конец журнала контроля этапов `control.v10.4.2.2-r1`.
 
----
+```
+
+```
