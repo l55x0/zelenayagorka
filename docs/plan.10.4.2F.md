@@ -1,5 +1,7 @@
 # ИТОГОВЫЙ МАСТЕР-ПЛАН v10.4.2 FINAL MERGED
 
+> Активная ревизия: `plan.10.4.2F-r1.md` (2026-11-04). Применять по §9 ревизии.
+
 **UI-merged RC2 + Block B passed + Stage 2 closed + full self-contained merge of v10.4 FINAL and v10.4.1**
 
 **Статус:** продуктовые, архитектурные, SEO, инфраструктурные, UI, расчётные, email, form/API и приёмочные решения зафиксированы.  
