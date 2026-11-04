@@ -152,7 +152,8 @@ export type BookingErrorCode =
   | "validation_error"
   | "duplicate_request"
   | "too_many_requests"
-  | "email_send_failed";
+  | "email_send_failed"
+  | "internal_error";
 
 export type ValidationFieldError = Partial<Record<keyof BookingRequest | "root", string>>;
 
