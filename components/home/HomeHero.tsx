@@ -29,7 +29,7 @@ function HeroPicture({ color, mobile = false }: { color: "light" | "dark"; mobil
         width={mobile ? 750 : 1664}
         height={mobile ? 1334 : 928}
         fetchPriority="high"
-        loading="eager"
+        loading="lazy"
         decoding="async"
         className="absolute inset-0 size-full object-cover"
       />

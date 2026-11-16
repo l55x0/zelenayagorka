@@ -18,6 +18,18 @@ const themeInit = `
       var theme = stored || (prefersDark ? "dark" : "light");
       document.documentElement.classList.toggle("dark", theme === "dark");
       document.documentElement.dataset.theme = theme;
+
+      if (window.location.pathname === "/") {
+        var mobileHero = window.matchMedia("(max-width: 1023px)").matches;
+        var heroVariant = "hero-" + theme + (mobileHero ? "-mobile" : "");
+        var heroPreload = document.createElement("link");
+        heroPreload.rel = "preload";
+        heroPreload.as = "image";
+        heroPreload.type = "image/avif";
+        heroPreload.href = "/images/hero/" + heroVariant + ".avif";
+        heroPreload.setAttribute("fetchpriority", "high");
+        document.head.appendChild(heroPreload);
+      }
     } catch (e) {}
   })();
 `;
