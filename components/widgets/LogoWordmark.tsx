@@ -1,24 +1,25 @@
 import { cn } from "@/lib/cn";
 
 type LogoWordmarkProps = {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "hero";
   className?: string;
   alt?: string;
 };
 
 const heights: Record<NonNullable<LogoWordmarkProps["size"]>, string> = {
-  sm: "h-8",
-  md: "h-10",
-  lg: "h-12",
+  sm: "h-12",
+  md: "h-14",
+  lg: "h-16",
+  hero: "h-16 sm:h-20",
 };
 
 export function LogoWordmark({ size = "md", className, alt = "Зелёная Горка" }: LogoWordmarkProps) {
   return (
     <img
-      src="/brand/logo-wordmark.svg"
+      src="/images/brand/logo-wordmark.svg"
       alt={alt}
       width={280}
-      height={48}
+      height={80}
       loading="eager"
       decoding="async"
       className={cn("w-auto", heights[size], className)}

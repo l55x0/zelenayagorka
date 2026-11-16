@@ -56,26 +56,27 @@ export function Header() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <Link
-              href="/booking"
-              className={buttonVariants({ variant: "primary", size: "compact" })}
-            >
-              Забронировать
-            </Link>
+          <div className="ml-auto flex items-center gap-1 lg:gap-2">
+            <div className="hidden items-center lg:flex">
+              <Link
+                href="/booking"
+                className={buttonVariants({ variant: "primary", size: "compact" })}
+              >
+                Забронировать
+              </Link>
+            </div>
             <ThemeSwitcher />
+            <button
+              type="button"
+              onClick={openSheet}
+              aria-label="Открыть меню"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              className="text-bark hover:bg-brand/10 focus-visible:outline-brand dark:text-sand dark:hover:bg-brand/20 inline-flex size-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+            >
+              <Menu className="size-6" aria-hidden="true" />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={openSheet}
-            aria-label="Открыть меню"
-            aria-haspopup="dialog"
-            aria-expanded={sheetOpen}
-            className="text-bark hover:bg-brand/10 focus-visible:outline-brand dark:text-sand dark:hover:bg-brand/20 inline-flex size-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
-          >
-            <Menu className="size-6" aria-hidden="true" />
-          </button>
         </div>
       </header>
 

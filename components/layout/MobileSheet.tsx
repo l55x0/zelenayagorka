@@ -6,7 +6,6 @@ import Link from "next/link";
 import { MessageCircle, Phone, X } from "lucide-react";
 
 import { LogoWordmark } from "@/components/widgets/LogoWordmark";
-import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { buttonVariants } from "@/components/ui/Button";
 import { mainNav, secondaryNav } from "@/lib/data/navigation";
 import { site } from "@/lib/data/site";
@@ -110,7 +109,6 @@ export function MobileSheet({ open, onClose }: MobileSheetProps) {
       <div className="border-line-light dark:border-line-dark flex items-center justify-between gap-3 border-b px-4 py-3">
         <LogoWordmark size="md" />
         <div className="flex items-center gap-2">
-          <ThemeSwitcher />
           <button
             ref={closeButtonRef}
             type="button"

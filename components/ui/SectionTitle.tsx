@@ -6,14 +6,24 @@ type SectionTitleProps = {
   subtitle?: ReactNode;
   id?: string;
   className?: string;
+  titleClassName?: string;
 };
 
-export function SectionTitle({ title, subtitle, id, className }: SectionTitleProps) {
+export function SectionTitle({
+  title,
+  subtitle,
+  id,
+  className,
+  titleClassName,
+}: SectionTitleProps) {
   return (
     <div className={cn("space-y-2", className)}>
       <h2
         id={id}
-        className="font-display text-brand-deep dark:text-sand text-3xl font-bold tracking-tight md:text-4xl"
+        className={cn(
+          "font-display text-brand-deep dark:text-sand text-3xl font-bold tracking-tight md:text-4xl",
+          titleClassName,
+        )}
       >
         {title}
       </h2>

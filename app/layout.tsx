@@ -66,7 +66,12 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning className={cn(inter.variable, montserrat.variable)}>
+    <html
+      lang="ru"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={cn(inter.variable, montserrat.variable)}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
