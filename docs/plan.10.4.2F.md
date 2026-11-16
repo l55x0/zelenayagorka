@@ -1,13 +1,15 @@
 # ИТОГОВЫЙ МАСТЕР-ПЛАН v10.4.2 FINAL MERGED
 
-> Активная ревизия: `plan.10.4.2F-r1.md` (2026-11-04). Применять по §9 ревизии.
+> Актуализация: `2026-11-16`. Изменения ревизии `plan.10.4.2F-r1` объединены в этот файл; отдельная ревизия удалена. Этот мастер-план — единый нормативный источник.
 
 **UI-merged RC2 + Block B passed + Stage 2 closed + full self-contained merge of v10.4 FINAL and v10.4.1**
 
 **Статус:** продуктовые, архитектурные, SEO, инфраструктурные, UI, расчётные, email, form/API и приёмочные решения зафиксированы.  
 **Block B compatibility check:** ВЫПОЛНЕН и пройден успешно.  
 **Этап 2 (новый проект и core UI baseline):** ВЫПОЛНЕН, закрыт зелёным gate.  
-**Переход к Этапу 3 разрешён.**  
+**Этап 3 — DONE / VERIFIED.**
+
+**Этап 4 — IN_PROGRESS:** главная страница и каталог коттеджей реализованы; остальные страницы и booking UI остаются в работе.
 **Дата фиксации Block B:** `2026-10-20`  
 **Дата фиксации Stage 2:** `2026-10-21`  
 **Дата фиксации merged плана v10.4.2:** `2026-10-21`
@@ -92,7 +94,7 @@ Ready for Stage 3: YES
   - без телефона в шапке;
   - без пункта «Главная»;
   - без кнопки «Забронировать» в мобильной шапке;
-  - без переключателя темы в мобильной шапке;
+  - переключатель темы расположен рядом с бургером, не дублируется в MobileSheet;
 - MobileSheet;
 - Footer;
 - главная страница;
@@ -128,7 +130,7 @@ Ready for Stage 3: YES
 - Спец-периоды в калькуляторе показывают warning и ссылку на `/holiday-prices`, но не применяются автоматически.
 - MOCK-праздничные цены используются только в dev/test.
 - Anti-FOUC тема реализуется inline script вместо external `theme-init.js`.
-- Изображения доставляются отдельно через `shared/images` и симлинки, но UI-рендеринг остаётся прежним.
+- Изображения сайта, включая фотографии коттеджей и услуг, хранятся в GitHub-репозитории в `public/images/`; production release получает их через `git archive`, без `shared/images` и симлинков.
 - MAX ссылка временно использует `https://web.max.ru/`.
 - OG image добавляется как pre-launch задача.
 - RatingCard сохраняется, но рендерится как отдельный блок после SeasonAdvantages.
@@ -182,7 +184,6 @@ Ready for Stage 3: YES
 - `DUPLICATE_TTL_MS` 1 час;
 - guests 1–50;
 - `booking@zelenayagorka.pro` как обязательный V1 email;
-- большие растровые изображения в git;
 - RatingCard внутри SeasonAdvantages как обязательная структура;
 - прямое использование `eslint-config-next@16` в финальном ESLint config до отдельной проверки совместимости;
 - один большой коммит для Stage 2 как обязательная процедура.
@@ -606,7 +607,7 @@ export default nextConfig;
 
 Обоснование:
 
-- `images.unoptimized: true` — крупные растровые изображения не хранятся в git и доставляются через `shared/images` + симлинки в `public/images`.
+- `images.unoptimized: true` — готовые WebP/AVIF и бренд-ассеты версионируются в `public/images/` и доставляются вместе с кодом; runtime-оптимизация изображений не требуется.
 - `allowedDevOrigins` — Next 16 блокирует cross-origin доступ к dev-ресурсам. Без этого Playwright на `127.0.0.1` не загружает client-чанки, `ThemeSwitcher` не гидрируется, e2e падает. Это dev-only фикс, не влияющий на production.
 
 ### 2.10 `tsconfig.json`
@@ -871,23 +872,22 @@ zelenayagorka/
   │       ├── navigation.ts
   │       └── legacy-redirects.ts
   ├── public/
-  │   ├── brand/
-  │   │   ├── logo-wordmark.svg
-  │   │   ├── logo-monogram.svg
-  │   │   └── og.png (pre-launch)
-  │   ├── favicon/
-  │   │   ├── favicon.ico
-  │   │   ├── favicon-32.png
-  │   │   ├── apple-touch-icon.png
-  │   │   └── icon-512.png
   │   ├── fonts/
   │   │   ├── Inter/
   │   │   └── Montserrat/
   │   └── images/
+  │       ├── brand/
+  │       │   ├── logo-wordmark.svg
+  │       │   ├── logo-monogram.svg
+  │       │   ├── favicon-32.png
+  │       │   ├── apple-touch-icon.png
+  │       │   ├── icon-512.png
+  │       │   └── logo.png
   │       ├── hero/
   │       ├── cottages/
   │       ├── services/
   │       └── map/
+  │       # OG image 1200×630 is a pre-launch asset.
   ├── tests/
   │   ├── fixtures/
   │   │   └── old-sitemap-urls.ts
@@ -911,10 +911,10 @@ zelenayagorka/
 
 Примечание по изображениям:
 
-- в git держим код, конфиги, SVG-лого, небольшие бренд-ассеты, данные, тесты;
-- большие растровые изображения не хранятся в git;
-- на сервере изображения лежат в `shared/images`;
-- в release создаются симлинки в `public/images`.
+- готовые runtime-ассеты, включая фотографии объектов, хранятся в `public/images/` и отслеживаются в GitHub вместе с кодом;
+- исходники/RAW-файлы вне `public/images/` в git не добавляются;
+- `git archive` включает `public/images/` в release; внешнее хранилище `shared/images` и симлинки не используются;
+- при добавлении новых ассетов сохраняются оптимизированные WebP/AVIF варианты и проверяются размеры.
 
 Примечание по папкам компонентов:
 
@@ -1252,19 +1252,19 @@ and/or ESLint 10 peer incompatibility.
 
 ### 4.1 Статус этапов
 
-| Этап    | Название                                               | Статус                    | Кратко                                                                                                                                                                                                                                   |
-| ------- | ------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | DONE / residual by design | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. SVG-логотипы и шрифты зафиксированы в репозитории. Крупные растровые hero-изображения намеренно не хранятся в git и будут доставляться через `shared/images` на Этапе 4/7. |
-| 1       | Сведение продуктовых и архитектурных решений           | DONE                      | Решения зафиксированы в v10.4 FINAL. В v10.4.2 не пересматриваются.                                                                                                                                                                      |
-| 1.5     | UI-merged RC2                                          | DONE                      | UI-детали из предыдущих версий сохранены там, где не противоречат v10.4. Конфликты решены в пользу v10.4 FINAL / v10.4.2.                                                                                                                |
-| Block B | Проверка совместимости стека                           | DONE                      | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                |
-| 2       | Новый проект и core UI baseline                        | DONE                      | Создан чистый проект, зафиксирован стек, реализованы layout, тема, шрифты, токены, UI-kit, базовые тесты. История закоммичена атомарно.                                                                                                  |
-| 3       | Данные, калькулятор, форма, API                        | NEXT                      | Следующий этап.                                                                                                                                                                                                                          |
-| 4       | UI страниц                                             | PENDING                   | Главная, каталог, страницы коттеджей/услуг, инфостраницы, ошибки.                                                                                                                                                                        |
-| 5       | SEO / Schema / legacy redirects                        | PENDING                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                        |
-| 6       | Тесты, audit, hero budget, accessibility               | PENDING                   | Расширение тестовой базы, Lighthouse, axe/pa11y, hero network budget, security headers.                                                                                                                                                  |
-| 7       | Деплой и smoke test                                    | PENDING                   | Atomic deploy, PM2, Nginx, SSL, health check, shared/images.                                                                                                                                                                             |
-| 8       | Наполнение и публичный запуск                          | PENDING                   | Замена launch blocker заглушек, финальные данные, финальный SEO/email/SSL/HSTS/monitoring.                                                                                                                                               |
+| Этап    | Название                                               | Статус                    | Кратко                                                                                                                                                                                                             |
+| ------- | ------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | DONE / residual by design | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. Шрифты и весь текущий набор готовых изображений версионируются в репозитории в `public/images/`; отдельный `shared/images` pipeline не используется. |
+| 1       | Сведение продуктовых и архитектурных решений           | DONE                      | Решения зафиксированы в v10.4 FINAL. В v10.4.2 не пересматриваются.                                                                                                                                                |
+| 1.5     | UI-merged RC2                                          | DONE                      | UI-детали из предыдущих версий сохранены там, где не противоречат v10.4. Конфликты решены в пользу v10.4 FINAL / v10.4.2.                                                                                          |
+| Block B | Проверка совместимости стека                           | DONE                      | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                          |
+| 2       | Новый проект и core UI baseline                        | DONE                      | Создан чистый проект, зафиксирован стек, реализованы layout, тема, шрифты, токены, UI-kit, базовые тесты. История закоммичена атомарно.                                                                            |
+| 3       | Данные, калькулятор, форма, API                        | DONE / VERIFIED           | Типы, данные, серверные utilities, SQLite antispam, email, валидация, калькулятор, `/api/booking`, `/api/health`; gate пройден: 15 unit-файлов / 137 тестов, e2e baseline, build/lint/type-check/format.           |
+| 4       | UI страниц                                             | IN_PROGRESS               | Главная и `/cottages` реализованы; E2E покрывает темы, mobile layout, табы и анимации. Страницы коттеджей/услуг, инфостраницы, booking form и ошибки остаются в работе.                                            |
+| 5       | SEO / Schema / legacy redirects                        | PENDING                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                  |
+| 6       | Тесты, audit, hero budget, accessibility               | PENDING                   | Расширение тестовой базы, Lighthouse, axe/pa11y, hero network budget, security headers.                                                                                                                            |
+| 7       | Деплой и smoke test                                    | PENDING                   | Atomic deploy, PM2, Nginx, SSL, health check; образы `public/images/` входят в git archive release, без `shared/images` symlinks.                                                                                  |
+| 8       | Наполнение и публичный запуск                          | PENDING                   | Замена launch blocker заглушек, финальные данные, финальный SEO/email/SSL/HSTS/monitoring.                                                                                                                         |
 
 ### 4.2 Важное изменение процедуры коммита
 
@@ -1321,7 +1321,11 @@ chore(stage-2): remove leftover scaffold README
 - e2e smoke;
 - production audit 0 vulnerabilities.
 
-### 4.4 Этап 3 — Данные, калькулятор, форма, API — NEXT
+### 4.4 Этап 3 — Данные, калькулятор, форма, API — DONE / VERIFIED
+
+Пакеты 1–9 завершены. Реализованы типы и справочники, server utilities, SQLite antispam/idempotency, security/request-body/logger/email, Zod validation, информационный калькулятор, `/api/booking`, `/api/health` и route-level unit contracts.
+
+Gate закрыт: 15 unit-файлов / 137 тестов, format/lint/type-check/build и E2E baseline — PASS; production dependency audit — 0 vulnerabilities. Пять moderate `minimatch` advisories находятся в dev-only lint toolchain и приняты согласно `DEC-022`.
 
 Входит:
 
@@ -1356,7 +1360,7 @@ app/api/health/route.ts
 unit-тесты
 ```
 
-Отдельно проверить:
+Проверенные инварианты Stage 3:
 
 - SMTP timeout contract;
 - duplicate pending/success TTL contract;
@@ -1424,6 +1428,17 @@ git status --short
 
 UI-детали сохраняются из разделов настоящего плана с учётом изменений v10.4 / v10.4.2.
 
+#### Текущее состояние Этапа 4 (2026-11-16)
+
+- TASK-401: главная страница — реализована и проверена.
+- TASK-402: каталог `/cottages` — реализован и проверен.
+- Hero, «О клубе», SeasonAdvantages, RatingCard, CottageGrid, CTA и MapSection подключены в главной странице.
+- Адаптивность, темы, мобильный переключатель темы, load-only reveal и анимация карточек при смене таба покрыты E2E.
+- Готовые изображения бренда, Hero, коттеджей, услуг и карты хранятся в `public/images/` и включаются в git releases.
+- TASK-403…409 остаются в работе; Stage 4 в целом не закрыт.
+
+Рекомендуемая серия коммитов Этапа 4 — по слоям: ассеты, UI/страницы, тесты, документация/gate.
+
 ### 4.6 Этап 5 — SEO, redirects, schema, sitemap
 
 Входит:
@@ -1460,7 +1475,7 @@ UI-детали сохраняются из разделов настоящег�
 Входит:
 
 - atomic deploy;
-- shared images;
+- проверка, что `public/images/` включена в git-архив релиза;
 - PM2;
 - Nginx;
 - SSL;
@@ -1486,7 +1501,7 @@ UI-детали сохраняются из разделов настоящег�
 - реальная MAX ссылка;
 - реквизиты оператора ПДн;
 - реальные тексты;
-- реальные изображения;
+- подтвердить права, точность и финальное согласование изображений, уже поставляемых в `public/images/`;
 - OG image;
 - реальные праздничные цены, если сезон актуален;
 - финальный email test;
@@ -1508,7 +1523,7 @@ UI-детали сохраняются из разделов настоящег�
 - форма не показывает расчёт;
 - письмо не содержит расчёт;
 - тема через inline script;
-- изображения через `shared/images`;
+- готовые runtime-изображения в `public/images/`, включаемые в GitHub releases через `git archive`; исходники/RAW отдельно не коммитятся;
 - MAX ссылка временная;
 - OG image pre-launch;
 - RatingCard как отдельный блок после SeasonAdvantages.
@@ -1798,9 +1813,8 @@ localFont({
 Текущее состояние Stage 2:
 
 - `LogoMonogram` реализован как HTML-компонент;
-- `LogoWordmark` использует `public/brand/logo-wordmark.svg`;
-- `public/brand/logo-monogram.svg` создан как placeholder/ассет;
-- favicon-сет и OG image — не Stage 2, будут на Этапах 4/5/7.
+- `LogoWordmark` использует `public/images/brand/logo-wordmark.svg`;
+- `public/images/brand/logo-monogram.svg`, logo PNG и favicon-ассеты входят в runtime-набор; подключение favicon metadata и подготовка/согласование OG image остаются задачами Этапов 5/7.
 
 ### 5.9 Анимации и микро-интеракции
 
@@ -1809,7 +1823,9 @@ localFont({
 - `prefers-reduced-motion: reduce` → все анимации отключены;
 - hover-эффекты только при `(hover: hover) and (pointer: fine)`;
 - `focus-visible` визуально равен hover;
-- reveal-анимации через `.js` gate: без JS контент виден, без CLS.
+- load-reveal проигрывается только при первоначальной загрузке документа; без IntersectionObserver и без анимации при обычной прокрутке;
+- используется только `opacity` и небольшое `translateY` с сохранённым местом в потоке, чтобы не создавать layout shift;
+- при `prefers-reduced-motion: reduce` все появления отключаются, содержимое остаётся видимым.
 
 Каталог микро-интеракций для desktop:
 
@@ -1819,7 +1835,7 @@ localFont({
 | Кнопки          | hover `translateY(-1px)`; active `scale(.98)`                                                                                                                         |
 | Ссылки в тексте | анимированное подчёркивание                                                                                                                                           |
 | Галерея         | зум `1.05` + иконка `ZoomIn`                                                                                                                                          |
-| Секции          | reveal fade-up 16px, 0.5s, IntersectionObserver                                                                                                                       |
+| Секции          | при загрузке: fade-up 12px, 0.9s, `cubic-bezier(0.22, 1, 0.36, 1)`; без scroll-triggered reveal                                                                       |
 | Hero desktop    | SVG-оверлей: тёмная — мерцание звёзд + падающая звезда; светлая — дрейф облаков в 2 слоя + стая птиц; spotlight 400px за курсором; параллакс `--mx/--my`, глубина 3–6 |
 | Hero mobile     | статичный кроп, без оверлея                                                                                                                                           |
 
@@ -1840,7 +1856,8 @@ localFont({
 Переключатель темы:
 
 - desktop: в шапке;
-- mobile: в Sheet.
+- mobile: в шапке непосредственно рядом с бургером, вне MobileSheet;
+- во всём интерфейсе используется один экземпляр ThemeSwitcher, чтобы не дублировать состояние.
 
 localStorage key:
 
@@ -1920,19 +1937,10 @@ Header sticky + backdrop-blur.
 #### Mobile, `< lg`
 
 ```text
-[ЗГ] ... [бургер]
+[ЗГ] ... [🌙/☀️] [бургер]
 ```
 
-Только монограмма и бургер.
-
-Запрещено в мобильной шапке:
-
-- телефон;
-- пункт «Главная»;
-- кнопка «Забронировать»;
-- переключатель темы.
-
-Кнопка «Забронировать» и переключатель темы находятся в Sheet.
+В мобильной шапке доступны монограмма, переключатель темы и бургер. Телефон, пункт «Главная» и кнопка «Забронировать» в шапке запрещены. Кнопка «Забронировать» находится в MobileSheet.
 
 #### Desktop, `lg+`
 
@@ -1978,7 +1986,7 @@ function isActive(pathname: string, href: string): boolean {
 
 ```text
 Брендовая строка:
-   logo-wordmark.svg + ThemeSwitcher + ✕
+   logo-wordmark.svg + ✕
 
 Кнопка «Забронировать»
    primary, h-12, на всю ширину
@@ -2063,25 +2071,13 @@ Hero сохраняет гибридную архитектуру:
 - `loading="eager"`;
 - decorative `alt=""`.
 
-Не реализован на Stage 2. Реализуется на Этапе 4.
+Реализован на Этапе 4: четыре готовых варианта light/dark и desktop/mobile из `public/images/hero/`, `HeroAtmosphere`/`HeroInteraction`, текст и CTA. Фотографии остаются обычными Git-ассетами; performance budget подлежит отдельной проверке на Этапе 6.
 
 #### Критичное правило LCP/тема
 
-Светлая картинка видна по умолчанию:
+Inline theme-init в `app/layout.tsx` устанавливает `.dark` до гидрации; текущий `HomeHero` использует четыре варианта `HeroPicture` (desktop/mobile × light/dark), переключаемые классами темы и `d-only`/`m-only`. У `<source>` не используется атрибут `media`, поэтому выбор темы не зависит от media query и учитывает сохранённое предпочтение до гидрации.
 
-```html
-class="block dark:hidden"
-```
-
-Тёмная картинка скрыта по умолчанию:
-
-```html
-class="hidden dark:block"
-```
-
-У `<source>` тёмной темы не должно быть атрибута `media`, чтобы LCP корректно работал при любом переключении темы через localStorage.
-
-Все LCP-кандидаты загружаются eagerly.
+Каждый `<img>` задаёт размеры, `fetchPriority="high"` и `loading="eager"`. Наличие четырёх eager-кандидатов — риск двойной/избыточной загрузки; на Этапе 6 необходимо подтвердить фактические запросы и Hero budget в браузере.
 
 #### Приоритет загрузки
 
@@ -2124,11 +2120,8 @@ class="hidden dark:block"
 
   {/* Mobile light */}
   <picture className="m-only">
-    <source
-      srcSet="/images/hero/hero-light-mobile@3x.webp 1440w, /images/hero/hero-light-mobile.webp 960w"
-      sizes="100vw"
-      type="image/webp"
-    />
+    <source srcSet="/images/hero/hero-light-mobile.avif" type="image/avif" />
+    <source srcSet="/images/hero/hero-light-mobile.webp" type="image/webp" />
     <img
       src="/images/hero/hero-light-mobile.webp"
       alt=""
@@ -2140,11 +2133,8 @@ class="hidden dark:block"
 
   {/* Mobile dark */}
   <picture className="m-only">
-    <source
-      srcSet="/images/hero/hero-dark-mobile@3x.webp 1440w, /images/hero/hero-dark-mobile.webp 960w"
-      sizes="100vw"
-      type="image/webp"
-    />
+    <source srcSet="/images/hero/hero-dark-mobile.avif" type="image/avif" />
+    <source srcSet="/images/hero/hero-dark-mobile.webp" type="image/webp" />
     <img
       src="/images/hero/hero-dark-mobile.webp"
       alt=""
@@ -2168,6 +2158,8 @@ class="hidden dark:block"
   </div>
 </section>
 ```
+
+На мобильных устройствах текст и CTA Hero выровнены по левому краю; мобильные варианты медиа статичны, без SVG-оверлея, spotlight и параллакса.
 
 #### Экспозиция Hero
 
@@ -2260,11 +2252,7 @@ linear-gradient(180deg, rgba(...), transparent 45–50%)
 
 #### Появление контента
 
-fade-in-up со стаггером:
-
-```text
-0s / 0.15s / 0.3s
-```
+Load-reveal со stagger для wordmark, заголовка, подзаголовка и CTA: 0 / 90 / 180 / 270 ms.
 
 При `prefers-reduced-motion` появление мгновенное, без трансформаций.
 
@@ -2318,31 +2306,14 @@ fade-in-up со стаггером:
 - если изображения нет — заглушка в цвет темы с названием объекта по центру;
 - placeholder/blur-up лёгкий, без тяжёлых LQIP.
 
-Структура медиа на сервере:
-
-```text
-shared/images/
-├── hero/
-├── cottages/
-├── services/
-└── map/
-```
-
-В релизе:
-
-```text
-public/images/hero -> shared/images/hero
-public/images/cottages -> shared/images/cottages
-public/images/services -> shared/images/services
-public/images/map -> shared/images/map
-```
+Готовые runtime-изображения хранятся и версионируются в GitHub в `public/images/` (текущий инвентарь: 239 runtime-файлов, около 115 MiB; максимальный файл около 5.51 MB (5.26 MiB)). `git archive` включает их в каждый релиз; `shared/images`, rsync и симлинки не используются. RAW/исходники вне runtime-каталога в git не коммитятся.
 
 Лимиты галерей:
 
-- ширина до 1600px;
-- вес до 500 KB на изображение;
+- целевой размер до 1600px и до 500 KB на изображение;
 - форматы WebP/AVIF;
-- без runtime sharp на сервере.
+- без runtime sharp на сервере;
+- текущие ассеты содержат отдельные файлы до 5.26 MiB и превышают целевой бюджет; оптимизация/приёмка image budget остаётся задачей Этапа 6.
 
 ### 5.17 Формы и доступность
 
@@ -2431,9 +2402,10 @@ Hero
 - id `about`;
 - текстовый лид;
 - адаптивные отступы;
-- reveal animation.
+- на мобильных заголовок и текст центрированы, на desktop выравниваются в левую колонку;
+- load-reveal только при загрузке, без запуска при прокрутке.
 
-Текст — TODO от заказчика.
+Текущий placeholder-текст: «Здесь можно выбрать коттедж, узнать об услугах клуба и заранее уточнить условия поездки. Подробности о территории и размещении мы дополняем по мере подтверждения информации». Финальный фактический текст — launch blocker из матрицы входных данных.
 
 #### SeasonAdvantages
 
@@ -2448,9 +2420,10 @@ Hero
 - полноценные ARIA tabs;
 - активный таб: `brand-dark` + белый текст;
 - 4 карточки преимуществ;
-- mobile: 2×2;
-- desktop: 4 в ряд;
-- иконка + заголовок + текст.
+- mobile: 2×2, заголовок, подпись, иконка и текст карточек центрированы;
+- desktop: 4 в ряд, содержимое карточек выравнивается влево;
+- иконка + заголовок + текст;
+- при смене сезона карточки повторно появляются с fade-up и stagger 70ms; анимация не запускается прокруткой.
 
 #### RatingCard
 
@@ -3142,6 +3115,7 @@ type SpecialPeriod = {
   isActive: boolean;
   isMock?: boolean;
   description?: string;
+  cottageIds: string[];
 
   // Поля на будущее. В V1 калькулятор их не применяет.
   fixedNightlyPrice?: number;
@@ -3152,6 +3126,8 @@ type SpecialPeriod = {
   prepayPercent?: number;
 };
 ```
+
+`cottageIds` явно перечисляет ID коттеджей, к которым применяется спец-период. Pricing фильтрует период по выбранному коттеджу; период не должен влиять на коттеджи, которых нет в этом списке. Поле необходимо для мульти-коттеджного расчёта и будущих страниц коттеджей.
 
 Границы:
 
@@ -3195,6 +3171,8 @@ type SpecialPeriod = {
 - форма не принимает `calculatorSnapshot`;
 - API не принимает расчётные поля;
 - письмо не содержит расчёт;
+- калькулятор не связан с form/Zustand/API payload state;
+- `bookingSchema` с `.strict()` отклоняет неизвестные calculation fields;
 - менеджер делает финальный расчёт самостоятельно.
 
 ### 8.3 Размещение
@@ -3205,6 +3183,7 @@ type SpecialPeriod = {
 - На `/cottages/[slug]` как тот же компонент.
 - На странице конкретного коттеджа текущий коттедж предвыбран.
 - Пользователь может снять выбор и выбрать другие коттеджи.
+- Компонент принимает `initialCottageId?: string` и `variant?: "section" | "sidebar"` (default: `"section"`); variant меняет только layout, не расчётную логику.
 
 ### 8.4 Мульти-коттеджность
 
@@ -3856,7 +3835,7 @@ Body limit:
 12. Hard validation дат и гостей.
 13. Отправка письма через Nodemailer с таймаутами.
 14. При успехе обновить idempotency и duplicate до success.
-15. При ошибке отправки удалить pending locks и вернуть 500.
+15. При ошибке отправки удалить pending locks и вернуть 502 `email_send_failed`.
 16. Ответ с `bookingId`.
 
 ### 9.19 Server hard validation
@@ -3865,7 +3844,7 @@ Body limit:
 
 | Проверка                                    | Результат             |
 | ------------------------------------------- | --------------------- |
-| не POST                                     | 405 / 400             |
+| не POST                                     | 405                   |
 | неверный Content-Type                       | 415                   |
 | тело > 64 KB                                | 413                   |
 | неверный JSON                               | 400 invalid_json      |
@@ -3921,13 +3900,18 @@ guests > 30
 | --- | -------------------------------------- | --------------------------------------------------------- |
 | 200 | Успех                                  | `{ ok: true, bookingId, message }`                        |
 | 200 | Honeypot                               | `{ ok: true, bookingId: "ZG-REJECTED", message }`         |
+| 400 | Невалидный JSON                        | `{ ok: false, error: "invalid_json" }`                    |
 | 400 | Валидация                              | `{ ok: false, error: "validation_error", fields: {...} }` |
 | 400 | Дубликат / pending / success duplicate | `{ ok: false, error: "duplicate_request" }`               |
 | 403 | Чужой Origin                           | `{ ok: false, error: "forbidden" }`                       |
+| 405 | Метод не POST                          | `{ ok: false, error: "method_not_allowed" }`              |
 | 413 | Большой запрос                         | `{ ok: false, error: "payload_too_large" }`               |
 | 415 | Неверный Content-Type                  | `{ ok: false, error: "unsupported_media_type" }`          |
 | 429 | Лимит                                  | `{ ok: false, error: "too_many_requests" }`               |
-| 500 | Ошибка почты                           | `{ ok: false, error: "email_send_failed" }`               |
+| 500 | Внутренняя ошибка / конфигурация       | `{ ok: false, error: "internal_error" }`                  |
+| 502 | Ошибка отправки email                  | `{ ok: false, error: "email_send_failed" }`               |
+
+`/api/health` выполняет внутренний `SELECT 1` в SQLite; наружу возвращает только `200 { ok: true }` либо `503 { ok: false }`. Внутренние ошибки и пути не раскрываются.
 
 ### 9.22 Сообщения пользователю
 
@@ -4893,13 +4877,10 @@ yarn -v
     20261019-120000/
   shared/
     .env.production
-    images/
-      hero/
-      cottages/
-      services/
-      map/
   current -> releases/20261019-120000
 ```
+
+`public/images/` is part of the repository and is copied by `git archive` into each release; no external image directory or symlink is required.
 
 SQLite:
 
@@ -4915,57 +4896,26 @@ PM2 запускает приложение из:
 
 ### 13.5 Изображения
 
-В git не держим:
+Готовые runtime-ассеты (включая фотографии коттеджей и услуг) хранятся в GitHub в `public/images/` и входят в `git archive` релиза. Не коммитятся только RAW/исходники вне runtime-каталога.
 
-- `raw-images/`;
-- большие raster-изображения:
-  - `public/images/hero/`;
-  - `public/images/cottages/`;
-  - `public/images/services/`;
-  - `public/images/map/`.
-
-В git держим:
-
-- код;
-- конфиги;
-- SVG-лого;
-- небольшие бренд-ассеты, если нужно;
-- данные;
-- тесты.
-
-На сервере изображения лежат в:
-
-```text
-/var/www/zelenayagorka/shared/images/
-```
-
-В release делаются симлинки:
-
-```bash
-mkdir -p public/images
-ln -sfn ../../../shared/images/hero public/images/hero
-ln -sfn ../../../shared/images/cottages public/images/cottages
-ln -sfn ../../../shared/images/services public/images/services
-ln -sfn ../../../shared/images/map public/images/map
-```
+Внешнее `shared/images`, rsync-перенос и симлинки в `public/images/` не используются. Текущий инвентарь — 239 runtime-файлов, около 115 MiB; отдельные изображения превышают целевой бюджет 500 KB и ожидают оптимизации/приёмки на Этапе 6.
 
 Рекомендуемая структура `public`:
 
 ```text
 public/
-  brand/
-    logo-wordmark.svg
-    logo-monogram.svg
-  favicon/
-    favicon.ico
-    favicon-32.png
-    apple-touch-icon.png
-    icon-512.png
   images/
-    hero/       -> symlink shared/images/hero
-    cottages/   -> symlink shared/images/cottages
-    services/   -> symlink shared/images/services
-    map/        -> symlink shared/images/map
+    brand/
+      logo-wordmark.svg
+      logo-monogram.svg
+      favicon-32.png
+      apple-touch-icon.png
+      icon-512.png
+      logo.png
+    hero/
+    cottages/
+    services/
+    map/
 ```
 
 ### 13.6 Деплой script
@@ -4984,12 +4934,6 @@ mkdir -p "$RELEASE_DIR"
 git archive --format=tar.gz HEAD | tar -xzf - -C "$RELEASE_DIR"
 
 ln -sfn ../../shared/.env.production "$RELEASE_DIR/.env.production"
-
-mkdir -p "$RELEASE_DIR/public/images"
-ln -sfn ../../../shared/images/hero "$RELEASE_DIR/public/images/hero"
-ln -sfn ../../../shared/images/cottages "$RELEASE_DIR/public/images/cottages"
-ln -sfn ../../../shared/images/services "$RELEASE_DIR/public/images/services"
-ln -sfn ../../../shared/images/map "$RELEASE_DIR/public/images/map"
 
 cd "$RELEASE_DIR"
 
@@ -5337,32 +5281,13 @@ Launch blocker. Нужны от заказчика.
 
 ## 15. Тесты и приёмка
 
-### 15.1 Текущий baseline Stage 2
+### 15.1 Текущая база проверок — Stage 3 закрыт, Stage 4 в работе (2026-11-16)
 
-Unit:
+Unit: 15 файлов / 137 тестов, покрывающих domain utilities, валидацию, расчёты, SQLite antispam/idempotency, security, email и route contracts.
 
-```text
-tests/unit/cn.test.ts
-```
+E2E: `tests/e2e/smoke.spec.ts` — 7 проверок для главной и `/cottages`, переключения темы, mobile layout, season tabs, load-only reveal и анимации карточек при смене таба.
 
-Покрыто:
-
-- склейка truthy class names;
-- отбрасывание falsy/nullish;
-- пустая строка при отсутствии классов.
-
-E2E:
-
-```text
-tests/e2e/smoke.spec.ts
-```
-
-Покрыто:
-
-- главная грузится;
-- H1 «Зелёная Горка» виден;
-- ссылка «Коттеджи» видна;
-- ThemeSwitcher доступен после гидрации.
+Stage 3 gate (format, lint, type-check, unit, build, E2E baseline, production dependency audit) пройден. Полноценные API/booking E2E отложены до появления visual booking form и расширения тестов на Этапах 4/6; route-level unit contracts уже покрывают pipeline. Stage 4 продолжается: новые page-level сценарии добавлять вместе с реализуемыми страницами/виджетами.
 
 ### 15.2 Обязательные команды gate
 
@@ -5677,7 +5602,7 @@ Hero network budget обязателен.
 | 10  | Залог: условия возврата для коттеджей                                | /rules                         | Средний   |
 | 11  | Подтвердить залог для чана, палатки, SUP-борда                       | Услуги / rules                 | Средний   |
 | 12  | OG image 1200×630                                                    | SEO / мессенджеры              | Высокий   |
-| 13  | Реальные изображения коттеджей и услуг                               | UI                             | Высокий   |
+| 13  | Подтвердить права/согласование текущих фото коттеджей и услуг        | UI / контент                   | Высокий   |
 
 ### 16.3 Уже известно из старого сайта
 
@@ -5722,7 +5647,7 @@ Hero network budget обязателен.
 | Ложный duplicate при исправлении опечатки                                   | UX                                     | fingerprint включает fullName/email, TTL 30 минут                                                                  | Открыто, реализуется на Этапе 3             |
 | Shared IP / NAT rate limit                                                  | ложные 429                             | 10r/h burst=10, мониторинг, при необходимости adjust                                                               | Открыто, infra                              |
 | MOCK праздничные цены на проде                                              | юридический/репутационный риск         | только dev/test, прод текст «уточняйте у менеджера»                                                                | Открыто, data policy                        |
-| Изображения не в git                                                        | риск потери/рассинхрона                | shared/images, rsync/artifact, backup, deploy check                                                                | Открыто, infra                              |
+| Image budget превышен отдельными runtime-ассетами                           | скорость и расход трафика              | Lazy loading ниже Hero; проверить/оптимизировать размеры и форматы на Этапе 6                                      | Открыто, Stage 6                            |
 | Кэш изображений 24h                                                         | пользователи видят старое после замены | стабильные имена, 24h cache, при необходимости versioned filenames в V2                                            | Открыто                                     |
 | Отсутствие мониторинга                                                      | сайт может лежать незаметно            | /api/health, uptime check, PM2 alive, disk, SSL expiry                                                             | Открыто                                     |
 | PII в логах                                                                 | 152-ФЗ риск                            | logger redaction, запрет `console.log(req.body)`                                                                   | Открыто, реализуется на Этапе 3             |
@@ -5943,25 +5868,25 @@ Lockfile: yarn.lock
 
 ### A.3 Checks
 
-| #   | Check                       | Command                                                 | Result               | Notes                                                                                                                                                                                                                                          |
-| --- | --------------------------- | ------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Node version                | `node -v`                                               | PASS                 | v24.21.0                                                                                                                                                                                                                                       |
-| 2   | Yarn version                | `yarn -v`                                               | PASS                 | 1.22.22                                                                                                                                                                                                                                        |
-| 3   | Clean install               | `yarn install --frozen-lockfile`                        | PASS                 | Reproducible install succeeded                                                                                                                                                                                                                 |
-| 4   | SQLite basic                | `node -e ... better-sqlite3`                            | PASS                 | SQLite OK { ok: 1 }                                                                                                                                                                                                                            |
-| 5   | SQLite WAL transaction      | `node -e ... WAL + transaction`                         | PASS                 | SQLite WAL transaction OK { count: 2 }                                                                                                                                                                                                         |
-| 6   | Intl Asia/Yekaterinburg     | `node -e ... Intl.DateTimeFormat`                       | PASS                 | Yekaterinburg timezone works, ICU available                                                                                                                                                                                                    |
-| 7   | Nodemailer transport        | `node -e ... nodemailer.createTransport`                | PASS                 | Nodemailer OK function                                                                                                                                                                                                                         |
-| 8   | Zod 4 + @hookform/resolvers | `yarn test:run`                                         | PASS                 | Unit smoke test passed                                                                                                                                                                                                                         |
-| 9   | TypeScript                  | `yarn type-check`                                       | PASS                 | tsc --noEmit passed                                                                                                                                                                                                                            |
-| 10  | ESLint                      | `yarn lint`                                             | PASS with workaround | ESLint 10.13.0 used with fallback flat config. Official `eslint-config-next@16` shareable config was not used directly because it caused circular structure JSON serialization issues and/or ESLint 10 peer incompatibility in nested plugins. |
-| 11  | Next.js build               | `yarn build`                                            | PASS                 | Production build succeeded                                                                                                                                                                                                                     |
-| 12  | Vitest                      | `yarn test:run`                                         | PASS                 | Unit tests passed                                                                                                                                                                                                                              |
-| 13  | Playwright install          | `yarn playwright install`                               | PASS                 | Browsers installed                                                                                                                                                                                                                             |
-| 14  | Playwright e2e              | `yarn test:e2e`                                         | PASS                 | Smoke e2e passed                                                                                                                                                                                                                               |
-| 15  | Audit production            | `yarn audit --groups dependencies`                      | PASS                 | 0 vulnerabilities                                                                                                                                                                                                                              |
-| 16  | Audit overall               | `yarn audit`                                            | PASS                 | No blocking production vulnerabilities. Prior dev-only `braces` advisory through `eslint-config-next` is no longer relevant after removing/not using `eslint-config-next` in the fallback ESLint setup.                                        |
-| 17  | Reproducibility             | `rm -rf node_modules && yarn install --frozen-lockfile` | PASS                 | Confirmed after final dependency changes                                                                                                                                                                                                       |
+| #   | Check                       | Command                                                 | Result                  | Notes                                                                                                                                                                                                                                          |
+| --- | --------------------------- | ------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Node version                | `node -v`                                               | PASS                    | v24.21.0                                                                                                                                                                                                                                       |
+| 2   | Yarn version                | `yarn -v`                                               | PASS                    | 1.22.22                                                                                                                                                                                                                                        |
+| 3   | Clean install               | `yarn install --frozen-lockfile`                        | PASS                    | Reproducible install succeeded                                                                                                                                                                                                                 |
+| 4   | SQLite basic                | `node -e ... better-sqlite3`                            | PASS                    | SQLite OK { ok: 1 }                                                                                                                                                                                                                            |
+| 5   | SQLite WAL transaction      | `node -e ... WAL + transaction`                         | PASS                    | SQLite WAL transaction OK { count: 2 }                                                                                                                                                                                                         |
+| 6   | Intl Asia/Yekaterinburg     | `node -e ... Intl.DateTimeFormat`                       | PASS                    | Yekaterinburg timezone works, ICU available                                                                                                                                                                                                    |
+| 7   | Nodemailer transport        | `node -e ... nodemailer.createTransport`                | PASS                    | Nodemailer OK function                                                                                                                                                                                                                         |
+| 8   | Zod 4 + @hookform/resolvers | `yarn test:run`                                         | PASS                    | Unit smoke test passed                                                                                                                                                                                                                         |
+| 9   | TypeScript                  | `yarn type-check`                                       | PASS                    | tsc --noEmit passed                                                                                                                                                                                                                            |
+| 10  | ESLint                      | `yarn lint`                                             | PASS with workaround    | ESLint 10.13.0 used with fallback flat config. Official `eslint-config-next@16` shareable config was not used directly because it caused circular structure JSON serialization issues and/or ESLint 10 peer incompatibility in nested plugins. |
+| 11  | Next.js build               | `yarn build`                                            | PASS                    | Production build succeeded                                                                                                                                                                                                                     |
+| 12  | Vitest                      | `yarn test:run`                                         | PASS                    | Unit tests passed                                                                                                                                                                                                                              |
+| 13  | Playwright install          | `yarn playwright install`                               | PASS                    | Browsers installed                                                                                                                                                                                                                             |
+| 14  | Playwright e2e              | `yarn test:e2e`                                         | PASS                    | Smoke e2e passed                                                                                                                                                                                                                               |
+| 15  | Audit production            | `yarn audit --groups dependencies`                      | PASS                    | 0 vulnerabilities                                                                                                                                                                                                                              |
+| 16  | Audit overall               | `yarn audit`                                            | PASS with accepted risk | 5 moderate `minimatch` advisories are transitive dev-only lint-toolchain findings; accepted by DEC-022. Production dependency audit remains 0 vulnerabilities.                                                                                 |
+| 17  | Reproducibility             | `rm -rf node_modules && yarn install --frozen-lockfile` | PASS                    | Confirmed after final dependency changes                                                                                                                                                                                                       |
 
 ### A.4 ESLint compatibility note
 
@@ -6180,7 +6105,7 @@ git add -- <paths>
 - MOCK-праздничные цены только dev/test;
 - MAX ссылка временно `https://web.max.ru/`;
 - OG image pre-launch;
-- изображения через `shared/images` и симлинки.
+- готовые изображения в `public/images/`, версионируемые в git и включаемые в `git archive` релиза; `shared/images` и симлинки не используются.
 
 Все остальные UI-детали сохраняются без изменений, если не противоречат v10.4.2.
 
@@ -6243,9 +6168,35 @@ const canonicalFingerprintPayload = [
 
 ### E.6 Публичные бренд-ассеты
 
-- `public/brand` — исходные SVG лого и OG;
-- `public/favicon` — сгенерированные favicon-ассеты;
+- `public/images/brand` — версионируемые SVG/PNG лого и готовые favicon-ассеты;
+- OG image остаётся pre-launch задачей, если `og.png` не подготовлен и не согласован;
 - metadata должна указывать на фактические закоммиченные пути.
+
+---
+
+## Приложение F. Технические уроки и handoff Stage 3 → Stage 4
+
+### F.1 Технические уроки Stage 3
+
+| Урок                                      | Принятое решение и инвариант                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `no-control-regex`                        | Контрольные символы удалять с обходом `codePointAt()`, не отключая ESLint rule.                                 |
+| `preserve-caught-error`                   | При создании новой ошибки сохранять исходную через `{ cause }`.                                                 |
+| Маска телефона в logger                   | Единый формат `+7 XXX ***-**-YY` для логов и email subject.                                                     |
+| Неиспользуемый helper в client-компоненте | Удалять dead code; неиспользуемый `formatDateDisplay` ломал lint.                                               |
+| `.env.example`                            | `IDEMPOTENCY_TTL_MS` — число миллисекунд без суффикса (`86400000`).                                             |
+| API composition                           | `/api/booking` остаётся тонкой композицией протестированных примитивов; бизнес-логика не дублируется в route.   |
+| `invalid_json` / `validation_error`       | Ошибка парсинга JSON отдельно от Zod semantic validation.                                                       |
+| `internal_error` fallback                 | Неизвестные server/config/DB ошибки возвращают безопасный `500 internal_error`, не маскируются под SMTP error.  |
+| Health без утечек                         | `/api/health` проверяет SQLite внутренне, наружу выдаёт только `{ ok: true }` / `{ ok: false }` и HTTP 200/503. |
+
+### F.2 Handoff для Stage 4
+
+- Существующие типы, справочники, server utilities, калькулятор и API перечислены в §4.4; использовать их, не создавать параллельные версии.
+- Booking UI вызывает `/api/booking`, отправляя только поля `bookingSchema` и `idempotencyKey`.
+- Калькулятор остаётся изолированным: не передавать snapshot/total/discount/prepayment/deposit в форму, API или email.
+- API/booking E2E добавляются после появления визуальной формы; до этого pipeline защищён unit-контрактами route/validation.
+- Пять moderate `minimatch` advisories относятся к dev-only lint toolchain и приняты по DEC-022; не менять ESLint/toolchain в рамках Stage 4 без отдельного согласования.
 
 ---
 

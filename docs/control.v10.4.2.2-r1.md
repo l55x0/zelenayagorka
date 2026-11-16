@@ -1,15 +1,11 @@
-Ниже — полный обновлённый файл журнала контроля `control.v10.4.2.2-r1.md`, готовый к замене в репозитории и коммиту.
-
-````md
 # ЖУРНАЛ КОНТРОЛЯ ЭТАПОВ «ЗЕЛЁНАЯ ГОРКА» V1
 
-Документ: `control.v10.4.2.2-r1`  
-Файл: `docs/control.v10.4.2.2-r1.md`  
-Дата: `2026-11-04`  
-Дата amendments: `2026-11-04`  
-Базовый нормативный план: `v10.4.2 FINAL MERGED`  
-Операционная ревизия плана: `plan.10.4.2F-r1`  
-Статус: `ACTIVE / OPERATIONAL CONTROL / AMENDED AFTER STAGE 3 GATE`
+- Документ: `control.v10.4.2.2-r1`
+- Файл: `docs/control.v10.4.2.2-r1.md`
+- Дата и последнее обновление: `2026-11-16`
+- Базовый нормативный план: `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)
+- `plan.10.4.2F-r1` полностью объединена в базовый план и удалена
+- Статус: `ACTIVE / OPERATIONAL CONTROL / STAGE 4 IN_PROGRESS`
 
 ---
 
@@ -98,21 +94,21 @@
 
 ## 2. Текущий контрольный срез
 
-| Параметр                          | Значение                                                                                                                                                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Нормативный план                  | `v10.4.2 FINAL MERGED`                                                                                                                                                                                                |
-| Операционная ревизия плана        | `plan.10.4.2F-r1`, amended after Stage 3 gate                                                                                                                                                                         |
-| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                                                                                                |
-| Текущий этап                      | `Этап 3 — DONE / VERIFIED`                                                                                                                                                                                            |
-| Stage 2                           | `DONE / VERIFIED`                                                                                                                                                                                                     |
-| Block B                           | `DONE / PASS`                                                                                                                                                                                                         |
-| Ready for Stage 3                 | `YES`                                                                                                                                                                                                                 |
-| Stage 3 progress                  | Пакеты 1–9 закрыты. Реализованы и проверены: типы, данные, utils, SQLite antispam / idempotency, security / request-body / logger / email, Zod validation, calculator, `/api/booking`, `/api/health`, финальный gate. |
-| Ready for Stage 4                 | `YES`                                                                                                                                                                                                                 |
-| Blocking issues for Stage 3       | `NONE`                                                                                                                                                                                                                |
-| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                                                                                                    |
-| Production readiness              | `NOT READY`                                                                                                                                                                                                           |
-| Current focus                     | `Stage 4: UI pages, booking form UI, integration with /api/booking`                                                                                                                                                   |
+| Параметр                          | Значение                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                   |
+| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                         |
+| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                            |
+| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                            |
+| Stage 2                           | `DONE / VERIFIED`                                                                                                 |
+| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                   |
+| Block B                           | `DONE / PASS`                                                                                                     |
+| Stage 4 progress                  | Главная и `/cottages` реализованы; остальные страницы, booking form и ошибки остаются открыты                     |
+| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                     |
+| Blocking issues for Stage 4       | `NONE`                                                                                                            |
+| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                |
+| Production readiness              | `NOT READY`                                                                                                       |
+| Current focus                     | Завершить страницы коттеджей/услуг/информации и booking UI; сохранить изоляцию калькулятора и пройти Stage 4 gate |
 
 ---
 
@@ -120,16 +116,16 @@
 
 | Этап    | Название                                               | Статус                      | Кратко                                                                                                                                                                                                                                                                                |
 | ------- | ------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | `DONE / residual by design` | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. SVG-логотипы и шрифты зафиксированы в репозитории. Крупные растровые hero-изображения намеренно не хранятся в git и будут доставляться через `shared/images` на Этапе 4/7.                                              |
+| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | `DONE / residual by design` | Node.js 24.21.0 и Yarn 1.22.22. Готовые бренд- и runtime-изображения (239 runtime-файлов) находятся в `public/images/`, отслеживаются в Git и включаются в `git archive`; `shared/images` pipeline не используется.                                                                   |
 | 1       | Сведение продуктовых и архитектурных решений           | `DONE`                      | Решения зафиксированы в `v10.4 FINAL`. В `v10.4.2` не пересматриваются.                                                                                                                                                                                                               |
 | 1.5     | UI-merged RC2                                          | `DONE`                      | UI-детали из предыдущих версий сохранены там, где не противоречат `v10.4`. Конфликты решены в пользу `v10.4 FINAL` / `v10.4.2`.                                                                                                                                                       |
 | Block B | Проверка совместимости стека                           | `DONE / PASS`               | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                                                             |
 | 2       | Новый проект и core UI baseline                        | `DONE / VERIFIED`           | Чистый проект, стек, layout, тема, шрифты, токены, UI-kit, базовые тесты. История атомарна.                                                                                                                                                                                           |
 | 3       | Данные, калькулятор, форма, API                        | `DONE / VERIFIED`           | Пакеты 1–9 DONE: типы, справочники данных, config/dates/phone/pricing/uuid, SQLite-антиспам, security/request-body/logger/email, Zod-валидация, информационный калькулятор, `/api/booking`, `/api/health`, финальный gate: unit API contracts, e2e baseline, audit, clean git status. |
-| 4       | UI страниц                                             | `NEXT`                      | Главная, каталог, страницы коттеджей/услуг, инфостраницы, ошибки, booking form UI.                                                                                                                                                                                                    |
+| 4       | UI страниц                                             | `IN_PROGRESS`               | Главная и `/cottages` реализованы; страницы коттеджей/услуг, инфостраницы, booking form и ошибки остаются в работе.                                                                                                                                                                   |
 | 5       | SEO / Schema / legacy redirects                        | `PENDING`                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                     |
 | 6       | Тесты, audit, hero budget, accessibility               | `PENDING`                   | Lighthouse, axe, hero budget, security headers, SMTP dry-run, redirect coverage, form/API e2e.                                                                                                                                                                                        |
-| 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks.                                                                                                                                                                                                                                          |
+| 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks; runtime-изображения уже включаются в git archive релиза, без внешних image symlinks.                                                                                                                                                     |
 | 8       | Наполнение и публичный запуск                          | `PENDING`                   | Замена launch-blocker заглушек, финальные проверки, go-live.                                                                                                                                                                                                                          |
 
 ---
@@ -166,6 +162,7 @@
 Block B: PASS
 Ready for Stage 2: YES
 ```
+
 ````
 
 ---
@@ -203,8 +200,8 @@ Ready for Stage 3: YES
 
 ### 4.3 Stage 3 closure record
 
-Статус: `DONE / VERIFIED`  
-Дата closure: `2026-11-04`  
+Статус: `DONE / VERIFIED`
+Дата closure: `2026-11-04`
 Ready for Stage 4: `YES`
 
 #### 4.3.1 Entry criteria
@@ -641,7 +638,8 @@ HTTP-контракт:
 | RISK-304 | Калькулятор будет связан с формой/API                   | Stage 3/4      | architectural regression       | Низкая                    | isolation tests, grep contracts, Zod strict                | dev       | `MITIGATED`                                                                        |
 | RISK-401 | Stage 4 форма будет неправильно обрабатывать API ошибки | Stage 4        | UX                             | Средняя                   | использовать `BookingErrorCode`, добавить form tests/e2e   | dev       | `OPEN`                                                                             |
 | RISK-402 | Обновление lint toolchain сломает accepted flat config  | Stage 4+       | CI/dev experience              | Средняя                   | не менять ESLint/typescript-eslint без отдельного approval | dev       | `OPEN`                                                                             |
-| RISK-501 | Реальные изображения не будут доставлены в prod         | Stage 7        | UI broken                      | Средняя                   | `shared/images`, symlinks, deploy checklist                | dev/ops   | `OPEN`                                                                             |
+| RISK-501 | Runtime-изображения отсутствуют в git release             | Stage 7        | UI broken                      | Низкая                    | `public/images/` включён в `git archive`; проверка состава release | dev/ops   | `RESOLVED` по DEC-024                                                              |
+| RISK-502 | Часть изображений превышает целевой image budget          | Stage 6        | скорость/расход трафика        | Средняя                   | Lazy loading ниже Hero; аудит и оптимизация на Stage 6     | dev       | `OPEN`                                                                             |
 | RISK-601 | Письма будут попадать в Spam                            | Stage 7/8      | lead loss                      | Средняя                   | SPF/DKIM/DMARC, inbox tests                                | dev/ops   | `OPEN`                                                                             |
 | RISK-701 | Prod secrets будут раскрыты                             | Stage 7/8      | security                       | Низкая                    | `.env.production`, chmod 600, no commit, redaction         | dev/ops   | `OPEN`                                                                             |
 | RISK-801 | Публичный запуск с launch blockers                      | Stage 8        | legal/business risk            | Высокая если игнорировать | BLOCK register must be closed before go-live               | owner/dev | `OPEN`                                                                             |
@@ -675,6 +673,8 @@ HTTP-контракт:
 | DEC-021 | 2026-11-04 | Stage 3     | `/api/health` выполняет внутреннюю SQLite read-проверку, но наружу возвращает только `{ ok: true }` или `{ ok: false }` с 503; внутренние пути, ошибки и детали не раскрываются                        | `IMPLEMENTED / VERIFIED` | `/api/health`, ops       |
 | DEC-022 | 2026-11-04 | Stage 3     | Для закрытия Этапа 3 приняты 5 moderate dev-only advisories в `minimatch` через ESLint / typescript-eslint transitive dependencies, при условии `yarn audit --groups dependencies = 0 vulnerabilities` | `VERIFIED`               | security, toolchain      |
 | DEC-023 | 2026-11-04 | Stage 3     | Полноценные e2e tests для API/booking отложены до Stage 4/6, потому что visual booking form UI ещё не реализован. Stage 3 закрыт через route-level unit contracts и baseline e2e                       | `APPROVED`               | testing, Stage 4 handoff |
+| DEC-024 | 2026-11-16 | Stage 4/7   | Готовые runtime-изображения сайта (включая фото коттеджей и услуг) хранятся в GitHub в `public/images/` и включаются в каждый release через `git archive`; `shared/images`, rsync и symlinks не используются | `IMPLEMENTED` | assets, deployment |
+| DEC-025 | 2026-11-16 | Stage 4     | Mobile theme switcher остаётся в Header; Hero copy выровнен влево, About/SeasonAdvantages центрированы; reveal только при load и смене season tab, не при прокрутке | `IMPLEMENTED` | home UI, UX |
 
 ---
 
@@ -689,7 +689,7 @@ HTTP-контракт:
 | CL-005 | 2026-10-21 | Stage 8   | Реальные телефоны, MAX, VK, ссылки на отзывы, координаты                                                                                               | Да для launch                   | `OPEN`     | запросить                                                                                     |
 | CL-006 | 2026-10-21 | Stage 8   | Реальные праздничные цены                                                                                                                              | Да для launch                   | `OPEN`     | MOCK только dev/test                                                                          |
 | CL-007 | 2026-10-21 | Stage 8   | Права на AI Hero изображения                                                                                                                           | Да для launch                   | `OPEN`     | зафиксировать artifacts и license                                                             |
-| CL-008 | 2026-10-21 | Stage 7   | Фактический процесс доставки изображений в `shared/images`                                                                                             | Да для deploy                   | `OPEN`     | определить rsync/artifact/manual process                                                      |
+| CL-008 | 2026-10-21 | Stage 7   | Фактическая доставка runtime-изображений в production                                                                                                  | Нет                             | `RESOLVED` | ассеты в GitHub `public/images/`, входят в `git archive`; внешнее `shared/images` не используется |
 | CL-009 | 2026-10-21 | Stage 5   | Next.js 16 сохраняет ли hash в redirects                                                                                                               | Нет для Stage 3, да для Stage 5 | `OPEN`     | тест на Stage 5, fallback `?scroll=`                                                          |
 | CL-010 | 2026-10-21 | Stage 5   | Trailing slash behavior для старых URL                                                                                                                 | Да для Stage 5                  | `OPEN`     | Nginx normalization или дополнительные редиректы                                              |
 | CL-011 | 2026-10-21 | Stage 6/7 | Точный CSP, не ломающий Next hydration, fonts, images, API                                                                                             | Да для prod hardening           | `OPEN`     | проверить на Stage 6/7                                                                        |
@@ -707,6 +707,7 @@ HTTP-контракт:
 | CL-026 | 2026-11-04 | Stage 3   | Делать ли `/api/health` минимальным или с проверкой SQLite?                                                                                            | Нет                             | `RESOLVED` | DEC-021: внутренняя SQLite-проверка, внешний ответ без деталей                                |
 | CL-027 | 2026-11-04 | Stage 3   | Блокируют ли dev-only `minimatch` advisories закрытие Stage 3 при чистом production audit?                                                             | Нет                             | `RESOLVED` | DEC-022: accepted dev-only risk                                                               |
 | CL-028 | 2026-11-04 | Stage 3   | Нужны ли полноценные API e2e уже в Stage 3 без booking form UI?                                                                                        | Нет                             | `RESOLVED` | DEC-023: deferred to Stage 4/6                                                                |
+| CL-029 | 2026-11-16 | Stage 6   | Текущий размер части изображений выше целевого лимита 500 KB                                                                                           | Нет для Stage 4; да для performance gate | `OPEN` | инвентаризировать, оптимизировать и подтвердить network budget на Stage 6                   |
 
 ---
 
@@ -733,14 +734,16 @@ HTTP-контракт:
 | CHG-003 | 2026-10-21 | Stage 2 lessons                 | Технические уроки fonts/ESLint/Vitest/Playwright/tsconfig                                                            | `IMPLEMENTED` | master plan appendices        |
 | CHG-004 | 2026-10-21 | merged gap analysis             | Добавлены нормативные уточнения: bookingId, consent version, fingerprint serialization, middleware, components/forms | `IMPLEMENTED` | master plan appendix E        |
 | CHG-005 | 2026-10-21 | control doc                     | Введён операционный документ `control.v10.4.2.1`                                                                     | `ACTIVE`      | repo docs                     |
-| CHG-006 | 2026-11-04 | Stage 3 pricing/types           | В тип `SpecialPeriod` добавлено нормативное поле `cottageIds: string[]`                                              | `PENDING`     | master plan §9.4 / Appendix E |
-| CHG-007 | 2026-11-04 | Stage 3 validation lesson       | Зафиксировать технический урок: `no-control-regex` обходится через `codePointAt()`                                   | `PENDING`     | master plan appendices        |
-| CHG-008 | 2026-11-04 | Stage 3 email lesson            | Зафиксировать технический урок: `preserve-caught-error` требует `cause` при re-throw                                 | `PENDING`     | master plan appendices        |
+| CHG-006 | 2026-11-04 | Stage 3 pricing/types           | В тип `SpecialPeriod` добавлено нормативное поле `cottageIds: string[]`                                              | `IMPLEMENTED` | master plan §7.6              |
+| CHG-007 | 2026-11-04 | Stage 3 validation lesson       | Зафиксировать технический урок: `no-control-regex` обходится через `codePointAt()`                                   | `IMPLEMENTED` | master plan Appendix F        |
+| CHG-008 | 2026-11-04 | Stage 3 email lesson            | Зафиксировать технический урок: `preserve-caught-error` требует `cause` при re-throw                                 | `IMPLEMENTED` | master plan Appendix F        |
+| CHG-009 | 2026-11-16 | Stage 4/7 assets                | Runtime-ассеты переведены на GitHub `public/images/`; release включает их из `git archive`, без внешнего image pipeline | `IMPLEMENTED` | master plan §5.16, §13.4–13.6 |
+| CHG-010 | 2026-11-16 | Stage 4 UI                      | Зафиксировать фактический статус главной/каталога, mobile header, alignments и load/tab animation behavior            | `IMPLEMENTED` | master plan §4.5, §5.9–5.12, §6.2 |
 
 Текущий статус порога:
 
 ```txt
-Pending CHG count: 3
+Pending CHG count: 0
 Threshold for v10.4.3: not reached
 ```
 
@@ -778,7 +781,7 @@ Threshold for v10.4.3: not reached
 | EVID-020 | quality     | Stage 3 checkpoint quality gate                                             | Stage 3 | `VERIFIED` | format / lint / type-check / build                                    |
 | EVID-021 | audit       | Stage 3 checkpoint production audit                                         | Stage 3 | `VERIFIED` | `yarn audit --groups dependencies`                                    |
 | EVID-022 | repo        | Stage 3 checkpoint git status                                               | Stage 3 | `VERIFIED` | `git status --short`                                                  |
-| EVID-023 | docs        | Stage 3 revision `plan.10.4.2F-r1` prepared                                 | Stage 3 | `DONE`     | docs                                                                  |
+| EVID-023 | docs        | Historical Stage 3 revision `plan.10.4.2F-r1`, later merged into the canonical plan | Stage 3 | `DONE` | git history, master plan |
 | EVID-024 | test/manual | Calculator isolation grep/manual checks                                     | Stage 3 | `VERIFIED` | code review, grep contracts                                           |
 | EVID-025 | git         | `feat(stage-3): add booking API route`                                      | Stage 3 | `DONE`     | git                                                                   |
 | EVID-026 | git         | `feat(stage-3): add health API route`                                       | Stage 3 | `DONE`     | git                                                                   |
@@ -789,7 +792,13 @@ Threshold for v10.4.3: not reached
 | EVID-031 | audit       | `yarn audit --groups dependencies`: 0 vulnerabilities                       | Stage 3 | `VERIFIED` | `yarn audit`                                                          |
 | EVID-032 | audit       | `yarn audit`: 5 moderate dev-only minimatch advisories accepted per DEC-022 | Stage 3 | `VERIFIED` | `yarn audit`                                                          |
 | EVID-033 | repo        | `git status --short` clean after Stage 3 commits                            | Stage 3 | `VERIFIED` | git                                                                   |
-| EVID-034 | docs        | Stage 3 closure recorded in plan revision r1 amended and control journal r1 | Stage 3 | `DONE`     | docs commit                                                           |
+| EVID-034 | docs        | Stage 3 closure retained in canonical master plan and control journal; r1 superseded | Stage 3 | `DONE` | docs commit |
+| EVID-035 | assets      | 239 runtime image files (~115 MiB) in `public/images/`; archive delivery policy documented | Stage 4 | `VERIFIED` | Git tree, inventory |
+| EVID-036 | code        | Home page and `/cottages` implemented with responsive UI, theme controls and current image assets | Stage 4 | `VERIFIED` | `app/page.tsx`, `app/cottages/page.tsx`, components |
+| EVID-037 | e2e         | 7 Playwright checks for homepage/catalog, theme, mobile layout, tabs and load/tab animations | Stage 4 | `VERIFIED` | `yarn test:e2e` |
+| EVID-038 | quality     | Format, lint, type-check, unit tests and production build pass after Stage 4 changes | Stage 4 | `VERIFIED` | local gate |
+| EVID-039 | docs        | Revision r1 merged into master plan; control journal reflects Stage 4 state and image delivery decision | Stage 4 | `VERIFIED` | docs |
+| EVID-040 | git         | Four atomic Stage 4 commits recorded in §24.1 | Stage 4 | `VERIFIED` | git log |
 
 ---
 
@@ -803,7 +812,7 @@ Threshold for v10.4.3: not reached
 | BLOCK-004 | Legal consent text and operator details are missing           | CL-004             | Legal/privacy   | `OPEN` | Получить юридический текст и реквизиты  |
 | BLOCK-005 | Real contacts, MAX, VK, review links, coordinates are missing | CL-005             | Business/UX     | `OPEN` | Получить реальные данные                |
 | BLOCK-006 | Hero image rights/license are not fixed                       | CL-007             | Legal/marketing | `OPEN` | Зафиксировать права на изображения      |
-| BLOCK-007 | Image delivery process to `shared/images` is not defined      | CL-008             | Deploy          | `OPEN` | Определить процесс доставки изображений |
+| BLOCK-007 | Внешний image delivery process to `shared/images` не определён | CL-008             | Deploy          | `RESOLVED` | Runtime-ассеты версионируются в GitHub и входят в `git archive` (DEC-024) |
 | BLOCK-008 | Email deliverability to Inbox is not verified                 | CL-013, RISK-601   | Lead loss       | `OPEN` | SPF/DKIM/DMARC, inbox tests             |
 | BLOCK-009 | Production CSP/security headers are not finalized             | CL-011             | Security        | `OPEN` | Stage 6/7 hardening                     |
 | BLOCK-010 | Rate limit behavior under NAT/shared IP is not tuned          | CL-012             | UX              | `OPEN` | Stage 7 monitoring/tuning               |
@@ -823,7 +832,7 @@ Threshold for v10.4.3: not reached
 | Full API/form e2e                       | Нет visual формы для стабильного e2e                           | Stage 4/6                 | DEC-023, CL-028, TASK-326 |
 | Legacy redirect final tests             | Нужны routing/middleware/Nginx behavior                        | Stage 5                   | TASK-325, RISK-019        |
 | Live SMTP validation                    | Нужны prod credentials и inbox checks                          | Stage 7/8                 | RISK-003, CL-013          |
-| Production image delivery               | Нужен deploy process                                           | Stage 7                   | CL-008, RISK-501          |
+| Image budget optimization               | Отдельные текущие файлы выше целевого размера                   | Stage 6                   | CL-029, RISK-502          |
 | Lighthouse / axe / hero budget          | Нужны реальные страницы и изображения                          | Stage 6                   | plan Stage 6              |
 | Toolchain update for minimatch advisory | Не ломать accepted lint baseline внутри Stage 3/4 без approval | Separate toolchain change | DEC-022                   |
 
@@ -837,38 +846,39 @@ Threshold for v10.4.3: not reached
 | Форма не должна отправлять calculator snapshot                             | Сохранить архитектурный инвариант изоляции калькулятора        | Zod `.strict()` и API tests отклоняют неизвестные расчётные поля                                                                                                                             |
 | Honeypot field должен оставаться скрытым от пользователей                  | Боты не должны понимать, что поле анти-спам                    | Бот получает fake success `ZG-REJECTED`, пользователь не видит поле                                                                                                                          |
 | Клиент должен обрабатывать все API error codes                             | Корректный UX при разных сбоях                                 | UI различает `validation_error`, `duplicate_request`, `too_many_requests`, `email_send_failed`, `invalid_json`, `payload_too_large`, `unsupported_media_type`, `forbidden`, `internal_error` |
-| `/api/health` доступен для deploy smoke checks                             | Ops-проверка без раскрытия деталей                             | Stage 7 использует endpoint для PM2/Nginx/uptime checks                                                                                                                                      |
+| `/api/health` доступен для deploy smoke checks                             | Ops-проверка без деталей                                       | Stage 7 использует endpoint для PM2/Nginx/uptime checks                                                                                                                                      |
 | Dev-only minimatch advisories приняты                                      | Не ломать зафиксированный toolchain                            | Stage 4 не обновляет ESLint/typescript-eslint без отдельного approval                                                                                                                        |
 | Полноценные API/form e2e добавляются, когда существует visual booking form | Stage 3 не имел UI формы                                       | Stage 4/6 добавляет e2e для формы, honeypot, validation errors, success/duplicate/too-many requests                                                                                          |
 | Калькулятор можно встраивать в `/cottages` и страницы коттеджей            | Layout-контракт уже зафиксирован                               | Использовать `initialCottageId` и `variant` без изменения расчётной логики                                                                                                                   |
 | Данные сайта уже в `lib/data/*`                                            | UI не должен хардкодить продукты                               | Страницы читают справочники                                                                                                                                                                  |
+| Готовые runtime-изображения хранятся в GitHub `public/images/`              | Нет отдельной доставки и симлинков                             | `git archive` переносит их в каждый release; размеры оптимизировать отдельно на Stage 6                                                                                                      |
 | Launch blockers остаются открытыми                                         | Публичный запуск ещё невозможен                                | Stage 8 должен закрыть BLOCK register                                                                                                                                                        |
 
 ---
 
-## 22. Recommended Stage 4 entry plan
+## 22. Stage 4 progress and remaining plan
 
-Stage 4 начинается с UI страниц и интеграцией формы.
+Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/cottages`) выполнены; текущая E2E база покрывает оба маршрута, темы, mobile layout, season tabs и анимации. Остальные страницы, booking UI и ошибки остаются в работе.
 
-Рекомендуемый порядок пакетов:
+Рекомендуемый порядок оставшихся пакетов:
 
-| Пакет | Содержание              | Зачем                                         | Ожидание                                              |
-| ----- | ----------------------- | --------------------------------------------- | ----------------------------------------------------- |
-| 1     | Главная страница        | Первый экран, hero, CTA, каталог              | Использует `lib/data/*`, UI-kit, calculator placement |
-| 2     | Каталог коттеджей       | Выбор объектов                                | Список + калькулятор после списка                     |
-| 3     | Страницы коттеджей      | Детальная информация                          | `initialCottageId` для калькулятора                   |
+| Пакет | Содержание              | Статус          | Ожидание                                              |
+| ----- | ----------------------- | --------------- | ----------------------------------------------------- |
+| 1     | Главная страница        | DONE / VERIFIED | Использует `lib/data/*`, UI-kit, assets; E2E green   |
+| 2     | Каталог коттеджей       | DONE / VERIFIED | Каталог открыт, тесты и адаптивность проверены       |
+| 3     | Страницы коттеджей      | Следующий UI слой                              | `initialCottageId` для калькулятора                   |
 | 4     | Услуги и страницы услуг | Дополнительные сервисы                        | Данные из `lib/data/services.ts`                      |
 | 5     | Инфостраницы            | `/guest-info`, `/contacts`, `/holiday-prices` | FAQ, tips, payment, rules, contacts                   |
 | 6     | Booking form UI         | Основной конверсионный элемент                | Интеграция с `/api/booking`                           |
 | 7     | Error pages             | 404/500                                       | Дружелюбные страницы без формы                        |
-| 8     | Stage 4 gate            | format/lint/type/test/build/e2e baseline      | Подтверждение, что UI не сломал API/data contracts    |
+| 8     | Stage 4 gate            | format/lint/type/test/build/e2e baseline      | Финальная проверка всех UI/API/data contracts         |
 
 Открываемые задачи для Stage 4:
 
 | ID       | Задача                                                | Статус |
 | -------- | ----------------------------------------------------- | ------ |
-| TASK-401 | Реализовать главную страницу                          | `OPEN` |
-| TASK-402 | Реализовать каталог коттеджей                         | `OPEN` |
+| TASK-401 | Реализовать главную страницу                          | `DONE / VERIFIED` (EVID-036) |
+| TASK-402 | Реализовать каталог коттеджей                         | `DONE / VERIFIED` (EVID-036) |
 | TASK-403 | Реализовать страницы коттеджей                        | `OPEN` |
 | TASK-404 | Реализовать услуги и страницы услуг                   | `OPEN` |
 | TASK-405 | Реализовать инфостраницы                              | `OPEN` |
@@ -876,7 +886,7 @@ Stage 4 начинается с UI страниц и интеграцией фо
 | TASK-407 | Интегрировать форму с `/api/booking`                  | `OPEN` |
 | TASK-408 | Реализовать client-side handling всех API error codes | `OPEN` |
 | TASK-409 | Реализовать 404/500 pages                             | `OPEN` |
-| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `OPEN` |
+| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `IN_PROGRESS` (EVID-037) |
 | TASK-411 | Добавить form/API e2e после появления visual формы    | `OPEN` |
 
 ---
@@ -885,14 +895,15 @@ Stage 4 начинается с UI страниц и интеграцией фо
 
 ```txt
 Stage 3: DONE / VERIFIED
-Stage 4: NEXT
+Stage 4: IN_PROGRESS (TASK-401/402 done; remaining UI and booking form open)
+Ready for Stage 4: YES (stage started)
 Production readiness: NOT READY
 Public launch readiness: NOT READY
 Blocking issues for Stage 4: NONE
 Blocking issues for public launch: YES
-Pending CHG count: 3
+Pending CHG count: 0
 Threshold for v10.4.3: not reached
-Current focus: Stage 4 UI pages and booking form integration
+Current focus: cottage/service/info pages, booking form/API integration, Stage 4 gate
 ```
 
 ---
@@ -920,6 +931,19 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 - Для evidence важны фактические git-коммиты и пройденные gate-проверки.
 - Последний docs-коммит закрывает операционный контур Этапа 3.
 
+### 24.1 Stage 4 atomic commit record
+
+Ветка: `kodik/stage-4-ui-control`.
+
+| Слой | Commit message |
+| --- | --- |
+| Runtime-ассеты | `feat(stage-4): add git-tracked runtime image assets` |
+| UI и страницы | `feat(stage-4): implement homepage and cottages catalog` |
+| E2E | `test(stage-4): cover homepage and cottages interactions` |
+| Документация | `docs(stage-4): merge plan revision and update control journal` |
+
+Коммиты создаются по отдельным слоям; финальные сообщения и порядок проверяются в `git log`.
+
 ---
 
 ## 25. Final Stage 3 verdict
@@ -945,11 +969,9 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 
 ```txt
 Stage 3: DONE / VERIFIED
-Ready for Stage 4: YES
+Stage 4: IN_PROGRESS
+Ready for Stage 4: YES (stage started)
 ```
 
 Конец журнала контроля этапов `control.v10.4.2.2-r1`.
-
-```
-
-```
+````
