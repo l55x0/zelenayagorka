@@ -10,6 +10,8 @@
 **Этап 3 — DONE / VERIFIED.**
 
 **Этап 4 — IN_PROGRESS:** главная страница и каталог коттеджей реализованы; остальные страницы и booking UI остаются в работе.
+
+**Этап 6 — IN_PROGRESS:** image size budget и выбор Hero candidate проверены; LCP на simulated 4G не проходит из-за font critical path.
 **Дата фиксации Block B:** `2026-10-20`  
 **Дата фиксации Stage 2:** `2026-10-21`  
 **Дата фиксации merged плана v10.4.2:** `2026-10-21`
@@ -1262,7 +1264,7 @@ and/or ESLint 10 peer incompatibility.
 | 3       | Данные, калькулятор, форма, API                        | DONE / VERIFIED           | Типы, данные, серверные utilities, SQLite antispam, email, валидация, калькулятор, `/api/booking`, `/api/health`; gate пройден: 15 unit-файлов / 137 тестов, e2e baseline, build/lint/type-check/format.           |
 | 4       | UI страниц                                             | IN_PROGRESS               | Главная и `/cottages` реализованы; E2E покрывает темы, mobile layout, табы и анимации. Страницы коттеджей/услуг, инфостраницы, booking form и ошибки остаются в работе.                                            |
 | 5       | SEO / Schema / legacy redirects                        | PENDING                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                  |
-| 6       | Тесты, audit, hero budget, accessibility               | PENDING                   | Расширение тестовой базы, Lighthouse, axe/pa11y, hero network budget, security headers.                                                                                                                            |
+| 6       | Тесты, audit, hero budget, accessibility               | IN_PROGRESS               | Изображения в size budget, выбранный Hero request соответствует network budget; LCP 4.6–5.9s на simulated 4G (цель ≤2.5s), требуется font critical-path optimization, Lighthouse/axe, headers и прочие gates.      |
 | 7       | Деплой и smoke test                                    | PENDING                   | Atomic deploy, PM2, Nginx, SSL, health check; образы `public/images/` входят в git archive release, без `shared/images` symlinks.                                                                                  |
 | 8       | Наполнение и публичный запуск                          | PENDING                   | Замена launch blocker заглушек, финальные данные, финальный SEO/email/SSL/HSTS/monitoring.                                                                                                                         |
 
@@ -1433,7 +1435,7 @@ UI-детали сохраняются из разделов настоящег�
 - TASK-401: главная страница — реализована и проверена.
 - TASK-402: каталог `/cottages` — реализован и проверен.
 - Hero, «О клубе», SeasonAdvantages, RatingCard, CottageGrid, CTA и MapSection подключены в главной странице.
-- Адаптивность, темы, мобильный переключатель темы, load-only reveal и анимация карточек при смене таба покрыты E2E.
+- Адаптивность, темы, мобильный переключатель темы, единственная загрузка активного Hero варианта, load-only reveal и анимация карточек при смене таба покрыты E2E (8 проверок).
 - Готовые изображения бренда, Hero, коттеджей, услуг и карты хранятся в `public/images/` и включаются в git releases.
 - TASK-403…409 остаются в работе; Stage 4 в целом не закрыт.
 
@@ -1455,7 +1457,7 @@ UI-детали сохраняются из разделов настоящег�
 - trailing slash checks;
 - 404 page.
 
-### 4.7 Этап 6 — Тесты, audit, Hero budget, accessibility
+### 4.7 Этап 6 — Тесты, audit, Hero budget, accessibility — IN_PROGRESS
 
 Входит:
 
@@ -1469,6 +1471,8 @@ UI-детали сохраняются из разделов настоящег�
 - redirect coverage;
 - production audit;
 - UI baseline regression checks.
+
+Частичная проверка Hero выполнена `2026-11-16`: все gallery assets в бюджете; для каждой комбинации темы/viewport загружается только один Hero AVIF, request budget проходит. LCP на локально симулированном 4G составил 4.6–5.9 s против цели ≤2.5 s из-за font preload/data transfer; Stage 6 остаётся `IN_PROGRESS` до оптимизации font critical path и повторного Lighthouse/4G gate.
 
 ### 4.8 Этап 7 — Деплой и smoke test
 
@@ -2067,26 +2071,26 @@ Hero сохраняет гибридную архитектуру:
 - SVG overlay;
 - light/dark;
 - mobile/desktop;
-- `fetchpriority="high"`;
-- `loading="eager"`;
+- `fetchPriority="high"`;
+- `loading="lazy"` on all theme/viewport candidates; inline `themeInit` preloads only the selected AVIF for `/`, so hidden variants are not requested while the visible LCP image keeps high priority;
 - decorative `alt=""`.
 
-Реализован на Этапе 4: четыре готовых варианта light/dark и desktop/mobile из `public/images/hero/`, `HeroAtmosphere`/`HeroInteraction`, текст и CTA. Фотографии остаются обычными Git-ассетами; performance budget подлежит отдельной проверке на Этапе 6.
+Реализован на Этапе 4: четыре варианта light/dark и desktop/mobile из `public/images/hero/`, `HeroAtmosphere`/`HeroInteraction`, текст и CTA. На Этапе 6 загрузка исправлена: `themeInit` учитывает сохранённую тему и breakpoint 1024px, предварительно загружает только соответствующий AVIF; `loading="lazy"` не запрашивает скрытые альтернативы, `fetchPriority="high"` сохраняет приоритет выбранного Hero.
 
 #### Критичное правило LCP/тема
 
-Inline theme-init в `app/layout.tsx` устанавливает `.dark` до гидрации; текущий `HomeHero` использует четыре варианта `HeroPicture` (desktop/mobile × light/dark), переключаемые классами темы и `d-only`/`m-only`. У `<source>` не используется атрибут `media`, поэтому выбор темы не зависит от media query и учитывает сохранённое предпочтение до гидрации.
+Inline `themeInit` в `app/layout.tsx` устанавливает `.dark` до гидрации. На главной скрипт синхронно добавляет один `<link rel="preload" as="image" type="image/avif" fetchpriority="high">` по сохранённой теме и breakpoint 1024px. `HomeHero` сохраняет четыре `HeroPicture` для fallback/CSS-переключения, но все используют `loading="lazy"`; Chromium подтвердил один запрос видимого AVIF на комбинацию viewport/theme, без запроса скрытых вариантов и без дублирования preload.
 
-Каждый `<img>` задаёт размеры, `fetchPriority="high"` и `loading="eager"`. Наличие четырёх eager-кандидатов — риск двойной/избыточной загрузки; на Этапе 6 необходимо подтвердить фактические запросы и Hero budget в браузере.
+Hero image request budget проходит: desktop — 87 004 B (light) / 101 495 B (dark), mobile — 40 350 B / 55 325 B; по одному запросу на страницу, ниже лимитов 800 KB desktop / 500 KB mobile. Симулированный 4G выявил, что итоговый LCP **не проходит**: 4.6–5.9 s против цели ≤2.5 s. Семь self-hosted font faces занимают около 883 KiB и остаются отдельным открытым performance риском Stage 6 (§17).
 
 #### Приоритет загрузки
 
-| Изображение               | fetchPriority | loading | Причина                       |
-| ------------------------- | ------------- | ------- | ----------------------------- |
-| hero-light desktop, light | high          | eager   | LCP-кандидат для light-темы   |
-| hero-dark desktop, dark   | high          | eager   | LCP-кандидат для dark-темы    |
-| hero-light-mobile         | high          | eager   | LCP-кандидат на мобиле, light |
-| hero-dark-mobile          | high          | eager   | LCP-кандидат на мобиле, dark  |
+| Изображение               | fetchPriority | loading                 | Причина                        |
+| ------------------------- | ------------- | ----------------------- | ------------------------------ |
+| hero-light desktop, light | high          | lazy + selected preload | LCP-кандидат для desktop light |
+| hero-dark desktop, dark   | high          | lazy + selected preload | LCP-кандидат для desktop dark  |
+| hero-light-mobile         | high          | lazy + selected preload | LCP-кандидат для mobile light  |
+| hero-dark-mobile          | high          | lazy + selected preload | LCP-кандидат для mobile dark   |
 
 #### Пример структуры
 
@@ -2100,7 +2104,7 @@ Inline theme-init в `app/layout.tsx` устанавливает `.dark` до г
       src="/images/hero/hero-light.webp"
       alt=""
       fetchPriority="high"
-      loading="eager"
+      loading="lazy"
       className="block dark:hidden"
     />
   </picture>
@@ -2113,7 +2117,7 @@ Inline theme-init в `app/layout.tsx` устанавливает `.dark` до г
       src="/images/hero/hero-dark.webp"
       alt=""
       fetchPriority="high"
-      loading="eager"
+      loading="lazy"
       className="hidden dark:block"
     />
   </picture>
@@ -2126,7 +2130,7 @@ Inline theme-init в `app/layout.tsx` устанавливает `.dark` до г
       src="/images/hero/hero-light-mobile.webp"
       alt=""
       fetchPriority="high"
-      loading="eager"
+      loading="lazy"
       className="block dark:hidden"
     />
   </picture>
@@ -2139,7 +2143,7 @@ Inline theme-init в `app/layout.tsx` устанавливает `.dark` до г
       src="/images/hero/hero-dark-mobile.webp"
       alt=""
       fetchPriority="high"
-      loading="eager"
+      loading="lazy"
       className="hidden dark:block"
     />
   </picture>
@@ -2306,14 +2310,14 @@ Load-reveal со stagger для wordmark, заголовка, подзаголо
 - если изображения нет — заглушка в цвет темы с названием объекта по центру;
 - placeholder/blur-up лёгкий, без тяжёлых LQIP.
 
-Готовые runtime-изображения хранятся и версионируются в GitHub в `public/images/` (текущий инвентарь: 239 runtime-файлов, около 115 MiB; максимальный файл около 5.51 MB (5.26 MiB)). `git archive` включает их в каждый релиз; `shared/images`, rsync и симлинки не используются. RAW/исходники вне runtime-каталога в git не коммитятся.
+Готовые runtime-изображения хранятся и версионируются в GitHub в `public/images/`; `git archive` включает их в каждый релиз. После оптимизации инвентарь составляет 239 runtime-файлов / 36.23 MiB; все файлы ≤500 KB, галерейные изображения ≤1600px по большей стороне. `shared/images`, rsync и симлинки не используются. RAW/исходники вне runtime-каталога в git не коммитятся.
 
 Лимиты галерей:
 
 - целевой размер до 1600px и до 500 KB на изображение;
 - форматы WebP/AVIF;
 - без runtime sharp на сервере;
-- текущие ассеты содержат отдельные файлы до 5.26 MiB и превышают целевой бюджет; оптимизация/приёмка image budget остаётся задачей Этапа 6.
+- проверка Stage 6: все 239 runtime-файлов ≤500 KB; для галерей cottage/service/map максимальная сторона ≤1600px; 38 файлов, ранее превышавших 500 KB, оптимизированы.
 
 ### 5.17 Формы и доступность
 
@@ -4898,7 +4902,7 @@ PM2 запускает приложение из:
 
 Готовые runtime-ассеты (включая фотографии коттеджей и услуг) хранятся в GitHub в `public/images/` и входят в `git archive` релиза. Не коммитятся только RAW/исходники вне runtime-каталога.
 
-Внешнее `shared/images`, rsync-перенос и симлинки в `public/images/` не используются. Текущий инвентарь — 239 runtime-файлов, около 115 MiB; отдельные изображения превышают целевой бюджет 500 KB и ожидают оптимизации/приёмки на Этапе 6.
+Внешнее `shared/images`, rsync-перенос и симлинки в `public/images/` не используются. Текущий inventory — 239 runtime-файлов / 36.23 MiB; все файлы ≤500 KB, а cottage/service/map изображения не превышают 1600px по большей стороне.
 
 Рекомендуемая структура `public`:
 
@@ -5283,9 +5287,11 @@ Launch blocker. Нужны от заказчика.
 
 ### 15.1 Текущая база проверок — Stage 3 закрыт, Stage 4 в работе (2026-11-16)
 
-Unit: 15 файлов / 137 тестов, покрывающих domain utilities, валидацию, расчёты, SQLite antispam/idempotency, security, email и route contracts.
+Stage 3 closure baseline: 15 файлов / 137 тестов по domain utilities, validation, pricing, SQLite antispam/idempotency, security, email и route contracts.
 
-E2E: `tests/e2e/smoke.spec.ts` — 7 проверок для главной и `/cottages`, переключения темы, mobile layout, season tabs, load-only reveal и анимации карточек при смене таба.
+Текущая unit-база: 16 файлов / 138 тестов, включая invariant на лимит ≤500,000 B для всех runtime images.
+
+E2E: `tests/e2e/smoke.spec.ts` — 8 проверок для главной и `/cottages`, включая единственный выбранный Hero image request для desktop/mobile и light/dark, тему, layout, tabs и load-only reveal.
 
 Stage 3 gate (format, lint, type-check, unit, build, E2E baseline, production dependency audit) пройден. Полноценные API/booking E2E отложены до появления visual booking form и расширения тестов на Этапах 4/6; route-level unit contracts уже покрывают pipeline. Stage 4 продолжается: новые page-level сценарии добавлять вместе с реализуемыми страницами/виджетами.
 
@@ -5495,7 +5501,7 @@ tests/e2e/error-pages.spec.ts
 - Hero light image имеет класс `block dark:hidden`;
 - Hero dark image имеет класс `hidden dark:block`;
 - у dark `<source>` нет атрибута `media`;
-- все Hero LCP-кандидаты имеют `fetchpriority="high"` и `loading="eager"`;
+- все Hero LCP-кандидаты имеют `fetchpriority="high"` и `loading="lazy"`;
 - Footer содержит wordmark, адрес, телефоны, email, MAX/VK, ссылки;
 - общие инфостраницы имеют TOC на desktop и chips на mobile;
 - 404 страница содержит ссылку на главную и кнопки связи;
@@ -5513,6 +5519,8 @@ tests/e2e/error-pages.spec.ts
 | SEO            |  ≥90 |
 
 Hero network budget обязателен.
+
+Предварительная production-like проверка `2026-11-16`: для каждой из 4 комбинаций theme/viewport запрашивается только выбранный AVIF (40,350–101,495 B); image request budget проходит. На локально симулированном 4G LCP составил 4.6–5.9 s и не проходит лимит ≤2.5 s; семь self-hosted font files суммарно около 883 KiB. До оптимизации font critical path и повторного Lighthouse/4G прогона Stage 6 не закрывать.
 
 Если бюджет превышается — не принимаем.
 
@@ -5647,7 +5655,7 @@ Hero network budget обязателен.
 | Ложный duplicate при исправлении опечатки                                   | UX                                     | fingerprint включает fullName/email, TTL 30 минут                                                                  | Открыто, реализуется на Этапе 3             |
 | Shared IP / NAT rate limit                                                  | ложные 429                             | 10r/h burst=10, мониторинг, при необходимости adjust                                                               | Открыто, infra                              |
 | MOCK праздничные цены на проде                                              | юридический/репутационный риск         | только dev/test, прод текст «уточняйте у менеджера»                                                                | Открыто, data policy                        |
-| Image budget превышен отдельными runtime-ассетами                           | скорость и расход трафика              | Lazy loading ниже Hero; проверить/оптимизировать размеры и форматы на Этапе 6                                      | Открыто, Stage 6                            |
+| LCP Hero на симулированном 4G выше цели                                     | скорость и расход трафика              | Один AVIF preload выбранного Hero уже работает; уменьшить блокирующую font загрузку и повторить 4G/Lighthouse gate | Открыто, Stage 6                            |
 | Кэш изображений 24h                                                         | пользователи видят старое после замены | стабильные имена, 24h cache, при необходимости versioned filenames в V2                                            | Открыто                                     |
 | Отсутствие мониторинга                                                      | сайт может лежать незаметно            | /api/health, uptime check, PM2 alive, disk, SSL expiry                                                             | Открыто                                     |
 | PII в логах                                                                 | 152-ФЗ риск                            | logger redaction, запрет `console.log(req.body)`                                                                   | Открыто, реализуется на Этапе 3             |
@@ -5719,9 +5727,9 @@ Hero network budget обязателен.
 - [ ] Реквизиты оператора ПДн и согласие юридически корректны.  
       Статус: PENDING, Этап 8.
 - [ ] Lighthouse цели достигнуты или зафиксированы отклонения.  
-      Статус: PENDING, Этап 6.
-- [ ] Hero network budget пройден.  
-      Статус: PENDING, Этап 6.
+      Статус: PENDING, Этап 6; на локальном simulated 4G Hero LCP `4.6–5.9s` (цель ≤2.5s), требуется устранить font critical-path bottleneck.
+- [~] Hero image request budget пройден частично.
+  Статус: выбранный AVIF — один request и `40–102 KB` для viewport/theme (лимиты соблюдены); LCP gate остаётся `PENDING` до повторной проверки после оптимизации шрифтов.
 - [x] UI baseline самодостаточен в этом документе:
   - палитра с hex;
   - типографика;

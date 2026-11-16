@@ -94,21 +94,22 @@
 
 ## 2. Текущий контрольный срез
 
-| Параметр                          | Значение                                                                                                          |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                   |
-| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                         |
-| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                            |
-| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                            |
-| Stage 2                           | `DONE / VERIFIED`                                                                                                 |
-| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                   |
-| Block B                           | `DONE / PASS`                                                                                                     |
-| Stage 4 progress                  | Главная и `/cottages` реализованы; остальные страницы, booking form и ошибки остаются открыты                     |
-| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                     |
-| Blocking issues for Stage 4       | `NONE`                                                                                                            |
-| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                |
-| Production readiness              | `NOT READY`                                                                                                       |
-| Current focus                     | Завершить страницы коттеджей/услуг/информации и booking UI; сохранить изоляцию калькулятора и пройти Stage 4 gate |
+| Параметр                          | Значение                                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                                             |
+| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                                                   |
+| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                      |
+| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                                                      |
+| Stage 2                           | `DONE / VERIFIED`                                                                                                                           |
+| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                                             |
+| Block B                           | `DONE / PASS`                                                                                                                               |
+| Stage 4 progress                  | Главная и `/cottages` реализованы; остальные страницы, booking form и ошибки остаются открыты                                               |
+| Stage 6 progress                  | `IN_PROGRESS`: изображения и выбранный Hero request в бюджете; simulated 4G LCP 4.6–5.9s (цель ≤2.5s), font critical path остаётся открытым |
+| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                                               |
+| Blocking issues for Stage 4       | `NONE`                                                                                                                                      |
+| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                          |
+| Production readiness              | `NOT READY`                                                                                                                                 |
+| Current focus                     | Завершить страницы коттеджей/услуг/информации и booking UI; сохранить изоляцию калькулятора и пройти Stage 4 gate                           |
 
 ---
 
@@ -124,7 +125,7 @@
 | 3       | Данные, калькулятор, форма, API                        | `DONE / VERIFIED`           | Пакеты 1–9 DONE: типы, справочники данных, config/dates/phone/pricing/uuid, SQLite-антиспам, security/request-body/logger/email, Zod-валидация, информационный калькулятор, `/api/booking`, `/api/health`, финальный gate: unit API contracts, e2e baseline, audit, clean git status. |
 | 4       | UI страниц                                             | `IN_PROGRESS`               | Главная и `/cottages` реализованы; страницы коттеджей/услуг, инфостраницы, booking form и ошибки остаются в работе.                                                                                                                                                                   |
 | 5       | SEO / Schema / legacy redirects                        | `PENDING`                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                     |
-| 6       | Тесты, audit, hero budget, accessibility               | `PENDING`                   | Lighthouse, axe, hero budget, security headers, SMTP dry-run, redirect coverage, form/API e2e.                                                                                                                                                                                        |
+| 6       | Тесты, audit, hero budget, accessibility               | `IN_PROGRESS`               | Image size/selected Hero request budgets pass; LCP 4.6–5.9s on simulated 4G (target ≤2.5s), font critical path and remaining Stage 6 gates open.                                                                                                                                      |
 | 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks; runtime-изображения уже включаются в git archive релиза, без внешних image symlinks.                                                                                                                                                     |
 | 8       | Наполнение и публичный запуск                          | `PENDING`                   | Замена launch-blocker заглушек, финальные проверки, go-live.                                                                                                                                                                                                                          |
 
@@ -639,7 +640,8 @@ HTTP-контракт:
 | RISK-401 | Stage 4 форма будет неправильно обрабатывать API ошибки | Stage 4        | UX                             | Средняя                   | использовать `BookingErrorCode`, добавить form tests/e2e   | dev       | `OPEN`                                                                             |
 | RISK-402 | Обновление lint toolchain сломает accepted flat config  | Stage 4+       | CI/dev experience              | Средняя                   | не менять ESLint/typescript-eslint без отдельного approval | dev       | `OPEN`                                                                             |
 | RISK-501 | Runtime-изображения отсутствуют в git release             | Stage 7        | UI broken                      | Низкая                    | `public/images/` включён в `git archive`; проверка состава release | dev/ops   | `RESOLVED` по DEC-024                                                              |
-| RISK-502 | Часть изображений превышает целевой image budget          | Stage 6        | скорость/расход трафика        | Средняя                   | Lazy loading ниже Hero; аудит и оптимизация на Stage 6     | dev       | `OPEN`                                                                             |
+| RISK-502 | Runtime-изображения превышают лимиты                      | Stage 6        | скорость/расход трафика        | Низкая                    | 239 assets ≤500,000 B; gallery max side ≤1600px; контрольный inventory | dev | `RESOLVED` по EVID-041 |
+| RISK-503 | Hero LCP превышает цель в simulated 4G                    | Stage 6        | скорость/конверсия             | Средняя                   | Уменьшить critical font transfer/preload; повторить Lighthouse + 4G | dev | `OPEN`, EVID-043 |
 | RISK-601 | Письма будут попадать в Spam                            | Stage 7/8      | lead loss                      | Средняя                   | SPF/DKIM/DMARC, inbox tests                                | dev/ops   | `OPEN`                                                                             |
 | RISK-701 | Prod secrets будут раскрыты                             | Stage 7/8      | security                       | Низкая                    | `.env.production`, chmod 600, no commit, redaction         | dev/ops   | `OPEN`                                                                             |
 | RISK-801 | Публичный запуск с launch blockers                      | Stage 8        | legal/business risk            | Высокая если игнорировать | BLOCK register must be closed before go-live               | owner/dev | `OPEN`                                                                             |
@@ -675,6 +677,7 @@ HTTP-контракт:
 | DEC-023 | 2026-11-04 | Stage 3     | Полноценные e2e tests для API/booking отложены до Stage 4/6, потому что visual booking form UI ещё не реализован. Stage 3 закрыт через route-level unit contracts и baseline e2e                       | `APPROVED`               | testing, Stage 4 handoff |
 | DEC-024 | 2026-11-16 | Stage 4/7   | Готовые runtime-изображения сайта (включая фото коттеджей и услуг) хранятся в GitHub в `public/images/` и включаются в каждый release через `git archive`; `shared/images`, rsync и symlinks не используются | `IMPLEMENTED` | assets, deployment |
 | DEC-025 | 2026-11-16 | Stage 4     | Mobile theme switcher остаётся в Header; Hero copy выровнен влево, About/SeasonAdvantages центрированы; reveal только при load и смене season tab, не при прокрутке | `IMPLEMENTED` | home UI, UX |
+| DEC-026 | 2026-11-16 | Stage 6     | Preload только выбранного Hero AVIF по теме и breakpoint; оставшиеся picture variants используют `loading="lazy"` + `fetchPriority="high"` | `IMPLEMENTED` | LCP, Hero network |
 
 ---
 
@@ -707,7 +710,7 @@ HTTP-контракт:
 | CL-026 | 2026-11-04 | Stage 3   | Делать ли `/api/health` минимальным или с проверкой SQLite?                                                                                            | Нет                             | `RESOLVED` | DEC-021: внутренняя SQLite-проверка, внешний ответ без деталей                                |
 | CL-027 | 2026-11-04 | Stage 3   | Блокируют ли dev-only `minimatch` advisories закрытие Stage 3 при чистом production audit?                                                             | Нет                             | `RESOLVED` | DEC-022: accepted dev-only risk                                                               |
 | CL-028 | 2026-11-04 | Stage 3   | Нужны ли полноценные API e2e уже в Stage 3 без booking form UI?                                                                                        | Нет                             | `RESOLVED` | DEC-023: deferred to Stage 4/6                                                                |
-| CL-029 | 2026-11-16 | Stage 6   | Текущий размер части изображений выше целевого лимита 500 KB                                                                                           | Нет для Stage 4; да для performance gate | `OPEN` | инвентаризировать, оптимизировать и подтвердить network budget на Stage 6                   |
+| CL-029 | 2026-11-16 | Stage 6   | Текущий размер части изображений выше целевого лимита 500 KB                                                                                           | Нет для Stage 4; да для performance gate | `RESOLVED` | 239 runtime assets ≤500,000 B; gallery max side ≤1600px (EVID-041)                          |
 
 ---
 
@@ -739,6 +742,7 @@ HTTP-контракт:
 | CHG-008 | 2026-11-04 | Stage 3 email lesson            | Зафиксировать технический урок: `preserve-caught-error` требует `cause` при re-throw                                 | `IMPLEMENTED` | master plan Appendix F        |
 | CHG-009 | 2026-11-16 | Stage 4/7 assets                | Runtime-ассеты переведены на GitHub `public/images/`; release включает их из `git archive`, без внешнего image pipeline | `IMPLEMENTED` | master plan §5.16, §13.4–13.6 |
 | CHG-010 | 2026-11-16 | Stage 4 UI                      | Зафиксировать фактический статус главной/каталога, mobile header, alignments и load/tab animation behavior            | `IMPLEMENTED` | master plan §4.5, §5.9–5.12, §6.2 |
+| CHG-011 | 2026-11-16 | Stage 6 images/Hero             | Оптимизировать все текущие assets до лимита; preload только активный Hero; записать measurements и остаточный LCP gap | `IMPLEMENTED` | master plan §5.15–5.16, §13.5, §15.7, §17 |
 
 Текущий статус порога:
 
@@ -793,12 +797,17 @@ Threshold for v10.4.3: not reached
 | EVID-032 | audit       | `yarn audit`: 5 moderate dev-only minimatch advisories accepted per DEC-022 | Stage 3 | `VERIFIED` | `yarn audit`                                                          |
 | EVID-033 | repo        | `git status --short` clean after Stage 3 commits                            | Stage 3 | `VERIFIED` | git                                                                   |
 | EVID-034 | docs        | Stage 3 closure retained in canonical master plan and control journal; r1 superseded | Stage 3 | `DONE` | docs commit |
-| EVID-035 | assets      | 239 runtime image files (~115 MiB) in `public/images/`; archive delivery policy documented | Stage 4 | `VERIFIED` | Git tree, inventory |
+| EVID-035 | assets      | 239 runtime image files (~36.23 MiB) in `public/images/`; archive delivery policy documented | Stage 4 | `VERIFIED` | Git tree, inventory |
 | EVID-036 | code        | Home page and `/cottages` implemented with responsive UI, theme controls and current image assets | Stage 4 | `VERIFIED` | `app/page.tsx`, `app/cottages/page.tsx`, components |
-| EVID-037 | e2e         | 7 Playwright checks for homepage/catalog, theme, mobile layout, tabs and load/tab animations | Stage 4 | `VERIFIED` | `yarn test:e2e` |
-| EVID-038 | quality     | Format, lint, type-check, unit tests and production build pass after Stage 4 changes | Stage 4 | `VERIFIED` | local gate |
+| EVID-037 | e2e         | 8 Playwright checks including one selected Hero image request for all 4 theme/viewport variants | Stage 4/6 | `VERIFIED` | `yarn test:e2e` |
+| EVID-038 | quality     | Format, lint, type-check, 138 unit tests, 8 E2E tests and production build pass after image/Hero changes | Stage 4/6 | `VERIFIED` | local gate |
 | EVID-039 | docs        | Revision r1 merged into master plan; control journal reflects Stage 4 state and image delivery decision | Stage 4 | `VERIFIED` | docs |
 | EVID-040 | git         | Four atomic Stage 4 commits recorded in §24.1 | Stage 4 | `VERIFIED` | git log |
+| EVID-041 | assets      | All 239 files ≤500,000 B, gallery max side ≤1600px; 38 over-budget files reduced; inventory 36.23 MiB | Stage 6 | `VERIFIED` | image inventory, sharp metadata, `tests/unit/image-budget.test.ts` |
+| EVID-042 | browser     | Production Hero downloads one selected AVIF per theme/viewport: 40,350–101,495 B; all below network budget | Stage 6 | `VERIFIED` | Playwright network capture, E2E |
+| EVID-043 | performance | Simulated 4G LCP is 4.6–5.9s, fails ≤2.5s; seven font files total ~883 KiB dominate transfer | Stage 6 | `OPEN` | CDP network emulation |
+| EVID-044 | quality     | Format, lint, type-check, 138 unit tests, 8 E2E tests and production build pass | Stage 6 | `VERIFIED` | local gate |
+| EVID-045 | git         | Four atomic Stage 6 commits recorded in §24.2 | Stage 6 | `VERIFIED` | git log |
 
 ---
 
@@ -832,8 +841,8 @@ Threshold for v10.4.3: not reached
 | Full API/form e2e                       | Нет visual формы для стабильного e2e                           | Stage 4/6                 | DEC-023, CL-028, TASK-326 |
 | Legacy redirect final tests             | Нужны routing/middleware/Nginx behavior                        | Stage 5                   | TASK-325, RISK-019        |
 | Live SMTP validation                    | Нужны prod credentials и inbox checks                          | Stage 7/8                 | RISK-003, CL-013          |
-| Image budget optimization               | Отдельные текущие файлы выше целевого размера                   | Stage 6                   | CL-029, RISK-502          |
-| Lighthouse / axe / hero budget          | Нужны реальные страницы и изображения                          | Stage 6                   | plan Stage 6              |
+| Hero LCP on simulated 4G                  | Hero request budget passes, full LCP is 4.6–5.9s vs ≤2.5s       | Stage 6                   | RISK-503, EVID-043         |
+| Remaining Stage 6 gates                 | Lighthouse/axe, headers, SMTP dry-run and redirects remain open | Stage 6                   | Stage 6 checklist         |
 | Toolchain update for minimatch advisory | Не ломать accepted lint baseline внутри Stage 3/4 без approval | Separate toolchain change | DEC-022                   |
 
 ---
@@ -851,14 +860,14 @@ Threshold for v10.4.3: not reached
 | Полноценные API/form e2e добавляются, когда существует visual booking form | Stage 3 не имел UI формы                                       | Stage 4/6 добавляет e2e для формы, honeypot, validation errors, success/duplicate/too-many requests                                                                                          |
 | Калькулятор можно встраивать в `/cottages` и страницы коттеджей            | Layout-контракт уже зафиксирован                               | Использовать `initialCottageId` и `variant` без изменения расчётной логики                                                                                                                   |
 | Данные сайта уже в `lib/data/*`                                            | UI не должен хардкодить продукты                               | Страницы читают справочники                                                                                                                                                                  |
-| Готовые runtime-изображения хранятся в GitHub `public/images/`              | Нет отдельной доставки и симлинков                             | `git archive` переносит их в каждый release; размеры оптимизировать отдельно на Stage 6                                                                                                      |
+| Готовые runtime-изображения хранятся в GitHub `public/images/`              | Нет отдельной доставки и симлинков                             | `git archive` переносит их в каждый release; текущий inventory ≤500,000 B, новые ассеты сохраняют те же dimension/size caps                                                                    |
 | Launch blockers остаются открытыми                                         | Публичный запуск ещё невозможен                                | Stage 8 должен закрыть BLOCK register                                                                                                                                                        |
 
 ---
 
 ## 22. Stage 4 progress and remaining plan
 
-Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/cottages`) выполнены; текущая E2E база покрывает оба маршрута, темы, mobile layout, season tabs и анимации. Остальные страницы, booking UI и ошибки остаются в работе.
+Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/cottages`) выполнены; текущая E2E база (8 тестов) покрывает оба маршрута, единственный выбранный Hero AVIF для всех theme/viewport вариантов, темы, layout, season tabs и анимации. Остальные страницы, booking UI и ошибки остаются в работе.
 
 Рекомендуемый порядок оставшихся пакетов:
 
@@ -886,7 +895,7 @@ Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/
 | TASK-407 | Интегрировать форму с `/api/booking`                  | `OPEN` |
 | TASK-408 | Реализовать client-side handling всех API error codes | `OPEN` |
 | TASK-409 | Реализовать 404/500 pages                             | `OPEN` |
-| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `IN_PROGRESS` (EVID-037) |
+| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `DONE / VERIFIED` (EVID-037) |
 | TASK-411 | Добавить form/API e2e после появления visual формы    | `OPEN` |
 
 ---
@@ -903,7 +912,7 @@ Blocking issues for Stage 4: NONE
 Blocking issues for public launch: YES
 Pending CHG count: 0
 Threshold for v10.4.3: not reached
-Current focus: cottage/service/info pages, booking form/API integration, Stage 4 gate
+Current focus: Stage 4 remaining UI; Stage 6 font critical-path work to bring Hero LCP under 2.5s on simulated 4G
 ```
 
 ---
@@ -943,6 +952,17 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 | Документация | `docs(stage-4): merge plan revision and update control journal` |
 
 Коммиты создаются по отдельным слоям; финальные сообщения и порядок проверяются в `git log`.
+
+### 24.2 Stage 6 image/Hero budget commit record
+
+Ветка: `kodik/stage-6-image-budget`.
+
+| Слой | Commit message |
+| --- | --- |
+| Оптимизированные изображения | `perf(stage-6): optimize runtime images to size budget` |
+| Hero preload/priority | `perf(stage-6): preload selected hero variant` |
+| E2E сетевого budget | `test(stage-6): guard hero image requests` |
+| Stage 6 отчёт и журнал | `docs(stage-6): record image and hero budget results` |
 
 ---
 
