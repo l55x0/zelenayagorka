@@ -15,6 +15,51 @@ test("home page renders the main sections and controls", async ({ page }) => {
   await expect(page.getByLabel(/Переключить на/)).toBeVisible();
 });
 
+test("hero loads only the active theme and viewport image", async ({ browser }) => {
+  const variants = [
+    { width: 1440, height: 900, theme: "light", image: "hero-light.avif" },
+    { width: 1440, height: 900, theme: "dark", image: "hero-dark.avif" },
+    { width: 390, height: 844, theme: "light", image: "hero-light-mobile.avif" },
+    { width: 390, height: 844, theme: "dark", image: "hero-dark-mobile.avif" },
+  ] as const;
+
+  for (const variant of variants) {
+    const context = await browser.newContext({
+      viewport: { width: variant.width, height: variant.height },
+    });
+    const page = await context.newPage();
+    const heroRequests: Array<{ path: string; bytes: number }> = [];
+
+    await page.addInitScript((theme) => localStorage.setItem("zg-theme", theme), variant.theme);
+    page.on("response", (response) => {
+      const url = new URL(response.url());
+      if (url.pathname.startsWith("/images/hero/")) {
+        heroRequests.push({
+          path: url.pathname,
+          bytes: Number(response.headers()["content-length"] ?? 0),
+        });
+      }
+    });
+
+    await page.goto("/", { waitUntil: "load" });
+    const activeHero = page.locator(".hero-interactive picture:visible img");
+    const heroPreload = page.locator('link[rel="preload"][as="image"][type="image/avif"]');
+    await expect(heroPreload).toHaveAttribute("href", `/images/hero/${variant.image}`);
+    await expect(activeHero).toHaveCount(1);
+    await expect(activeHero).toHaveAttribute("loading", "lazy");
+    await expect(activeHero).toHaveAttribute("fetchpriority", "high");
+    await expect
+      .poll(() => activeHero.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect.poll(() => heroRequests.length).toBe(1);
+    expect(heroRequests[0]?.path).toBe(`/images/hero/${variant.image}`);
+    expect(heroRequests[0]?.bytes).toBeGreaterThan(0);
+    expect(heroRequests[0]?.bytes).toBeLessThanOrEqual(variant.width >= 1024 ? 800_000 : 500_000);
+
+    await context.close();
+  }
+});
+
 test("primary cottage action opens the catalog and calculator", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Выбрать коттедж" }).click();
