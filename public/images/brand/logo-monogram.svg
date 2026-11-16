@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Зелёная Горка">
+  <!-- Непрозрачная подложка с радиусом 24% (123px) -->
+  <rect width="512" height="512" rx="123" ry="123" fill="#14210B"/>
+  
+  <!-- Монограмма «ЗГ»: Montserrat 800, 55% = 282px, tracking -0.02em ≈ -6px -->
+  <text 
+    x="256" 
+    y="256" 
+    font-family="Montserrat, 'Arial Black', sans-serif" 
+    font-weight="800" 
+    font-size="282" 
+    letter-spacing="-6"
+    fill="#7EAF37" 
+    text-anchor="middle" 
+    dominant-baseline="central"
+    alignment-baseline="central">ЗГ</text>
+</svg>
