@@ -6,6 +6,9 @@ export default tseslint.config(
   {
     ignores: [
       ".next/**",
+      ".next-playwright/**",
+      ".next-playwright-*/**",
+      ".playwright-e2e/**",
       "node_modules/**",
       "coverage/**",
       "playwright-report/**",

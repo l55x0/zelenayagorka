@@ -30,6 +30,8 @@ yarn-error.log*
 next-env.d.ts
 
 # testing
+/.next-playwright/
+/.playwright-e2e/
 /coverage
 /playwright-report/
 /blob-report/

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.ZG_E2E_DIST_DIR ?? ".next",
+  experimental: {
+    agentUpgrade: "security",
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   // Dev-only: разрешить Playwright/браузеру грузить client-чанки Next dev
