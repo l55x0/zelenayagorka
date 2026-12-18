@@ -94,22 +94,22 @@
 
 ## 2. Текущий контрольный срез
 
-| Параметр                          | Значение                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                                             |
-| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                                                   |
-| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                      |
-| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                                                      |
-| Stage 2                           | `DONE / VERIFIED`                                                                                                                           |
-| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                                             |
-| Block B                           | `DONE / PASS`                                                                                                                               |
-| Stage 4 progress                  | Главная и `/cottages` реализованы; остальные страницы, booking form и ошибки остаются открыты                                               |
-| Stage 6 progress                  | `IN_PROGRESS`: изображения и выбранный Hero request в бюджете; simulated 4G LCP 4.6–5.9s (цель ≤2.5s), font critical path остаётся открытым |
-| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                                               |
-| Blocking issues for Stage 4       | `NONE`                                                                                                                                      |
-| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                          |
-| Production readiness              | `NOT READY`                                                                                                                                 |
-| Current focus                     | Завершить страницы коттеджей/услуг/информации и booking UI; сохранить изоляцию калькулятора и пройти Stage 4 gate                           |
+| Параметр                          | Значение                                                                                                                                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                                                                                    |
+| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                                                                                          |
+| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                                                             |
+| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                                                                                             |
+| Stage 2                           | `DONE / VERIFIED`                                                                                                                                                                  |
+| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                                                                                    |
+| Block B                           | `DONE / PASS`                                                                                                                                                                      |
+| Stage 4 progress                  | TASK-403…411 реализованы; quality Gate 165 unit / 34 E2E и оба audit pass. Stage остаётся IN_PROGRESS до отдельных commits и clean tree (исходное дерево содержало 72 WIP entries) |
+| Stage 6 progress                  | `IN_PROGRESS`: изображения и выбранный Hero request в бюджете; simulated 4G LCP 4.6–5.9s (цель ≤2.5s), font critical path остаётся открытым                                        |
+| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                                                                                      |
+| Blocking issues for Stage 4       | `NONE`                                                                                                                                                                             |
+| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                                                                 |
+| Production readiness              | `NOT READY`                                                                                                                                                                        |
+| Current focus                     | Отделить согласованные Stage 4 changes в отдельные commits, не затронув исходный WIP; затем подтвердить чистое дерево и зафиксировать closure gate                                 |
 
 ---
 
@@ -123,7 +123,7 @@
 | Block B | Проверка совместимости стека                           | `DONE / PASS`               | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                                                             |
 | 2       | Новый проект и core UI baseline                        | `DONE / VERIFIED`           | Чистый проект, стек, layout, тема, шрифты, токены, UI-kit, базовые тесты. История атомарна.                                                                                                                                                                                           |
 | 3       | Данные, калькулятор, форма, API                        | `DONE / VERIFIED`           | Пакеты 1–9 DONE: типы, справочники данных, config/dates/phone/pricing/uuid, SQLite-антиспам, security/request-body/logger/email, Zod-валидация, информационный калькулятор, `/api/booking`, `/api/health`, финальный gate: unit API contracts, e2e baseline, audit, clean git status. |
-| 4       | UI страниц                                             | `IN_PROGRESS`               | Главная и `/cottages` реализованы; страницы коттеджей/услуг, инфостраницы, booking form и ошибки остаются в работе.                                                                                                                                                                   |
+| 4       | UI страниц                                             | `IN_PROGRESS`               | TASK-403…411 реализованы; проверка 2026-12-18: 20 unit-файлов / 165 tests, 34 E2E, format/lint/type/build/audit PASS. Отдельные Stage 4 commits и чистый Git status ещё не зафиксированы.                                                                                             |
 | 5       | SEO / Schema / legacy redirects                        | `PENDING`                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                     |
 | 6       | Тесты, audit, hero budget, accessibility               | `IN_PROGRESS`               | Image size/selected Hero request budgets pass; LCP 4.6–5.9s on simulated 4G (target ≤2.5s), font critical path and remaining Stage 6 gates open.                                                                                                                                      |
 | 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks; runtime-изображения уже включаются в git archive релиза, без внешних image symlinks.                                                                                                                                                     |
@@ -678,6 +678,7 @@ HTTP-контракт:
 | DEC-024 | 2026-11-16 | Stage 4/7   | Готовые runtime-изображения сайта (включая фото коттеджей и услуг) хранятся в GitHub в `public/images/` и включаются в каждый release через `git archive`; `shared/images`, rsync и symlinks не используются | `IMPLEMENTED` | assets, deployment |
 | DEC-025 | 2026-11-16 | Stage 4     | Mobile theme switcher остаётся в Header; Hero copy выровнен влево, About/SeasonAdvantages центрированы; reveal только при load и смене season tab, не при прокрутке | `IMPLEMENTED` | home UI, UX |
 | DEC-026 | 2026-11-16 | Stage 6     | Preload только выбранного Hero AVIF по теме и breakpoint; оставшиеся picture variants используют `loading="lazy"` + `fetchPriority="high"` | `IMPLEMENTED` | LCP, Hero network |
+| DEC-027 | 2026-12-18 | Stage 4*    | По отдельному approval обновить уязвимые dev dependencies/resolutions после обнаружения critical/high audit advisories; после обновления full и production audit должны быть zero | `IMPLEMENTED / VERIFIED` | security, toolchain |
 
 ---
 
@@ -808,6 +809,10 @@ Threshold for v10.4.3: not reached
 | EVID-043 | performance | Simulated 4G LCP is 4.6–5.9s, fails ≤2.5s; seven font files total ~883 KiB dominate transfer | Stage 6 | `OPEN` | CDP network emulation |
 | EVID-044 | quality     | Format, lint, type-check, 138 unit tests, 8 E2E tests and production build pass | Stage 6 | `VERIFIED` | local gate |
 | EVID-045 | git         | Four atomic Stage 6 commits recorded in §24.2 | Stage 6 | `VERIFIED` | git log |
+| EVID-046 | quality     | Stage 4 completion gate: format/lint/type/build, 20 unit files / 165 tests, serial E2E 34/34, full and production audit 0 | Stage 4 | `VERIFIED` | local gate 2026-12-18 |
+| EVID-047 | code/test   | Booking API structured errors handled for all declared codes, including HTTP 5xx; malformed/network fallback safe | Stage 4 | `VERIFIED` | `components/widgets/BookingForm.tsx`, `tests/e2e/booking.integration.spec.ts` |
+| EVID-048 | audit       | Approved dev-toolchain security updates; full audit and production audit now 0 advisories | Stage 4 | `VERIFIED` | `package.json`, `yarn.lock`, `yarn audit` |
+| EVID-049 | repo        | Worktree has 72 modified/untracked entries; pre-existing WIP preserved, no broad staging/commit performed | Stage 4 | `OPEN` | `git status --short --untracked-files=all` |
 
 ---
 
@@ -826,7 +831,7 @@ Threshold for v10.4.3: not reached
 | BLOCK-009 | Production CSP/security headers are not finalized             | CL-011             | Security        | `OPEN` | Stage 6/7 hardening                     |
 | BLOCK-010 | Rate limit behavior under NAT/shared IP is not tuned          | CL-012             | UX              | `OPEN` | Stage 7 monitoring/tuning               |
 | BLOCK-011 | Legacy redirect coverage is not tested                        | RISK-019, TASK-325 | SEO             | `OPEN` | Stage 5 tests                           |
-| BLOCK-012 | Booking form UI is not implemented                            | Stage 4            | Product         | `OPEN` | Stage 4 implementation                  |
+| BLOCK-012 | Booking form UI is not implemented                            | Stage 4            | Product         | `RESOLVED` | TASK-406/407/408/411 and EVID-046/047 |
 | BLOCK-013 | Public launch content contains TODO placeholders              | Stage 8            | Business/legal  | `OPEN` | Replace placeholders before go-live     |
 
 Публичный запуск запрещён, пока любой `BLOCK-*` имеет статус `OPEN`, если владелец проекта явно не примет риск.
@@ -867,36 +872,32 @@ Threshold for v10.4.3: not reached
 
 ## 22. Stage 4 progress and remaining plan
 
-Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/cottages`) выполнены; текущая E2E база (8 тестов) покрывает оба маршрута, единственный выбранный Hero AVIF для всех theme/viewport вариантов, темы, layout, season tabs и анимации. Остальные страницы, booking UI и ошибки остаются в работе.
+Stage 4 UI implementation and verification gate were run on `2026-12-18`. TASK-403…411 artifacts are present in the current worktree; full route and booking checks pass. Closure remains `IN_PROGRESS` until only the requested Stage 4 changes are committed separately and the pre-existing unrelated WIP is reconciled by its owner; no unrelated files were reset or committed.
 
-Рекомендуемый порядок оставшихся пакетов:
+| Package | Content | Status | Evidence |
+| --- | --- | --- | --- |
+| 1–2 | Home and `/cottages` catalog | DONE / VERIFIED | Earlier atomic history; EVID-036/037 |
+| 3 | Cottage detail pages and gallery/calculator | IMPLEMENTED / VERIFIED | `app/cottages/[slug]/page.tsx`; E2E in `tests/e2e/smoke.spec.ts` |
+| 4 | Services catalog/detail/gallery/CTA | IMPLEMENTED / VERIFIED | `app/services/*`; smoke E2E |
+| 5 | Guest info, contacts, holiday prices, rules, privacy | IMPLEMENTED / VERIFIED | `app/{guest-info,contacts,holiday-prices,rules,privacy}/page.tsx`; smoke E2E |
+| 6–7 | Booking UI/API integration and error handling | IMPLEMENTED / VERIFIED | `components/widgets/BookingForm.tsx`; integration E2E |
+| 8 | Stage 4 quality gate | PASS on current worktree | 20 unit files / 165 tests; 34/34 serial E2E; format/lint/type-check/build; audits 0 |
 
-| Пакет | Содержание              | Статус          | Ожидание                                              |
-| ----- | ----------------------- | --------------- | ----------------------------------------------------- |
-| 1     | Главная страница        | DONE / VERIFIED | Использует `lib/data/*`, UI-kit, assets; E2E green   |
-| 2     | Каталог коттеджей       | DONE / VERIFIED | Каталог открыт, тесты и адаптивность проверены       |
-| 3     | Страницы коттеджей      | Следующий UI слой                              | `initialCottageId` для калькулятора                   |
-| 4     | Услуги и страницы услуг | Дополнительные сервисы                        | Данные из `lib/data/services.ts`                      |
-| 5     | Инфостраницы            | `/guest-info`, `/contacts`, `/holiday-prices` | FAQ, tips, payment, rules, contacts                   |
-| 6     | Booking form UI         | Основной конверсионный элемент                | Интеграция с `/api/booking`                           |
-| 7     | Error pages             | 404/500                                       | Дружелюбные страницы без формы                        |
-| 8     | Stage 4 gate            | format/lint/type/test/build/e2e baseline      | Финальная проверка всех UI/API/data contracts         |
+| ID | Task | Status |
+| --- | --- | --- |
+| TASK-401 | Реализовать главную страницу | `DONE / VERIFIED` (EVID-036) |
+| TASK-402 | Реализовать каталог коттеджей | `DONE / VERIFIED` (EVID-036) |
+| TASK-403 | Реализовать страницы коттеджей | `DONE / VERIFIED` (`0373fb3`) |
+| TASK-404 | Реализовать услуги и страницы услуг | `DONE / VERIFIED` (`0373fb3`) |
+| TASK-405 | Реализовать инфостраницы | `DONE / VERIFIED` (`0373fb3`) |
+| TASK-406 | Реализовать booking form (фактический путь `components/widgets/BookingForm.tsx`) | `DONE / VERIFIED` (`0373fb3`) |
+| TASK-407 | Интегрировать форму с `/api/booking` | `DONE / VERIFIED` (`0373fb3`) |
+| TASK-408 | Реализовать client-side handling всех API error codes | `DONE / VERIFIED` (`0373fb3`, `dae6ae5`); структурированные 4xx/5xx коды, включая `email_send_failed`, проверены; malformed/network fallback отдельно |
+| TASK-409 | Реализовать 404/500 pages | `DONE / VERIFIED` (`0373fb3`; 404 E2E; 500 fallback verified by code review) |
+| TASK-410 | Добавить Stage 4 E2E baseline для новых страниц | `DONE / VERIFIED` (`dae6ae5`; 34 E2E total) |
+| TASK-411 | Добавить form/API E2E после появления visual формы | `DONE / VERIFIED` (`dae6ae5`; 6 integration tests) |
 
-Открываемые задачи для Stage 4:
-
-| ID       | Задача                                                | Статус |
-| -------- | ----------------------------------------------------- | ------ |
-| TASK-401 | Реализовать главную страницу                          | `DONE / VERIFIED` (EVID-036) |
-| TASK-402 | Реализовать каталог коттеджей                         | `DONE / VERIFIED` (EVID-036) |
-| TASK-403 | Реализовать страницы коттеджей                        | `OPEN` |
-| TASK-404 | Реализовать услуги и страницы услуг                   | `OPEN` |
-| TASK-405 | Реализовать инфостраницы                              | `OPEN` |
-| TASK-406 | Реализовать `components/forms/BookingForm.tsx`        | `OPEN` |
-| TASK-407 | Интегрировать форму с `/api/booking`                  | `OPEN` |
-| TASK-408 | Реализовать client-side handling всех API error codes | `OPEN` |
-| TASK-409 | Реализовать 404/500 pages                             | `OPEN` |
-| TASK-410 | Добавить Stage 4 e2e baseline для новых страниц       | `DONE / VERIFIED` (EVID-037) |
-| TASK-411 | Добавить form/API e2e после появления visual формы    | `OPEN` |
+Примечание: 500 error boundary существует (`app/error.tsx`, `app/global-error.tsx`); автоматизированный runtime-trigger для серверной 500-страницы в этом прогоне не добавлялся, поэтому Stage 4 500 evidence — проверка реализации, не runtime E2E.
 
 ---
 
@@ -904,15 +905,15 @@ Stage 4 активен. TASK-401 (главная) и TASK-402 (каталог `/
 
 ```txt
 Stage 3: DONE / VERIFIED
-Stage 4: IN_PROGRESS (TASK-401/402 done; remaining UI and booking form open)
-Ready for Stage 4: YES (stage started)
+Stage 4: IN_PROGRESS (TASK-401/411 implementation verified; implementation, tests, security fixes committed; docs commit and clean worktree closure pending)
+Ready for Stage 4: YES (implementation and quality gate complete)
 Production readiness: NOT READY
 Public launch readiness: NOT READY
-Blocking issues for Stage 4: NONE
+Blocking issues for Stage 4: reconcile preserved user WIP, complete docs commit, then confirm clean status
 Blocking issues for public launch: YES
 Pending CHG count: 0
 Threshold for v10.4.3: not reached
-Current focus: Stage 4 remaining UI; Stage 6 font critical-path work to bring Hero LCP under 2.5s on simulated 4G
+Current focus: preserve unrelated WIP, reconcile worktree, and record final clean-tree/docs closure
 ```
 
 ---
@@ -946,14 +947,39 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 
 | Слой | Commit message |
 | --- | --- |
-| Runtime-ассеты | `feat(stage-4): add git-tracked runtime image assets` |
-| UI и страницы | `feat(stage-4): implement homepage and cottages catalog` |
-| E2E | `test(stage-4): cover homepage and cottages interactions` |
-| Документация | `docs(stage-4): merge plan revision and update control journal` |
+| Runtime-ассеты (ранее) | `feat(stage-4): add git-tracked runtime image assets` |
+| Home + catalog (ранее) | `feat(stage-4): implement homepage and cottages catalog` |
+| E2E home/catalog (ранее) | `test(stage-4): cover homepage and cottages interactions` |
+| Документация (ранее) | `docs(stage-4): merge plan revision and update control journal` |
+| Остальные страницы + booking UI | `0373fb3 feat(stage-4): implement remaining pages and booking UI` |
+| Booking/page tests | `dae6ae5 test(stage-4): cover page and booking flows` |
+| Approved dev dependency security fix | `e6db9c4 fix(stage-4): resolve dev dependency audit advisories` |
+| Обновление плана и контрольного журнала | pending clean-tree reconciliation
 
 Коммиты создаются по отдельным слоям; финальные сообщения и порядок проверяются в `git log`.
 
-### 24.2 Stage 6 image/Hero budget commit record
+Реализационные, тестовые и разрешённые security изменения Stage 4 зафиксированы раздельными commits, отражёнными выше. До создания docs-коммита и финального `DONE / VERIFIED` требуется reconciliation сохранившихся сторонних worktree изменений; их не сбрасывать и не коммитить как Stage 4.
+
+### 24.2 Stage 4 completion worktree gate (2026-12-18)
+
+| Проверка | Результат |
+| --- | --- |
+| Node / Yarn | `v24.21.0` / `1.22.22` |
+| `yarn install --frozen-lockfile` | PASS |
+| `yarn format:check` | PASS |
+| `yarn lint` | PASS |
+| `yarn type-check` | PASS |
+| `yarn test:run` | PASS — 20 files / 165 tests |
+| `yarn build` | PASS — App Router routes built |
+| `yarn test:e2e --workers=1` | PASS — 34/34 |
+| `yarn audit` | PASS — 0 vulnerabilities after approved dev dependency security fix |
+| `yarn audit --groups dependencies` | PASS — 0 vulnerabilities |
+| `git diff --check` | PASS |
+| `git status --short` | NOT CLEAN — user WIP remains after scoped commits; preserved, not reset or committed wholesale |
+
+Полный audit изначально показал 18 dev-tree advisories; по отдельному согласованию пользователя обновлены `vite` и resolutions для `cross-spawn`, `minimatch`, `semver`. Повторные full и production audits оба дают ноль. Отдельные implementation/test/security commits созданы и записаны в §24.1. Этап остаётся `IN_PROGRESS` до reconciliation пользовательского WIP, docs-коммита и clean-tree closure; `DONE / VERIFIED` не заявляется.
+
+### 24.3 Stage 6 image/Hero budget commit record
 
 Ветка: `kodik/stage-6-image-budget`.
 
