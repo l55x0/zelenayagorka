@@ -94,22 +94,22 @@
 
 ## 2. Текущий контрольный срез
 
-| Параметр                          | Значение                                                                                                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                                                                                    |
-| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                                                                                          |
-| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                                                             |
-| Текущий этап                      | `Этап 4 — IN_PROGRESS`                                                                                                                                                             |
-| Stage 2                           | `DONE / VERIFIED`                                                                                                                                                                  |
-| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                                                                                    |
-| Block B                           | `DONE / PASS`                                                                                                                                                                      |
-| Stage 4 progress                  | TASK-403…411 реализованы; quality Gate 165 unit / 34 E2E и оба audit pass. Stage остаётся IN_PROGRESS до отдельных commits и clean tree (исходное дерево содержало 72 WIP entries) |
-| Stage 6 progress                  | `IN_PROGRESS`: изображения и выбранный Hero request в бюджете; simulated 4G LCP 4.6–5.9s (цель ≤2.5s), font critical path остаётся открытым                                        |
-| Ready for Stage 4                 | `IN_PROGRESS`                                                                                                                                                                      |
-| Blocking issues for Stage 4       | `NONE`                                                                                                                                                                             |
-| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                                                                 |
-| Production readiness              | `NOT READY`                                                                                                                                                                        |
-| Current focus                     | Отделить согласованные Stage 4 changes в отдельные commits, не затронув исходный WIP; затем подтвердить чистое дерево и зафиксировать closure gate                                 |
+| Параметр                          | Значение                                                                                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Нормативный план                  | `docs/plan.10.4.2F.md` (`v10.4.2 FINAL MERGED`)                                                                                              |
+| Операционная ревизия плана        | Нет; `plan.10.4.2F-r1` полностью объединена в мастер-план                                                                                    |
+| Контрольный документ              | `control.v10.4.2.2-r1`                                                                                                                       |
+| Текущий этап                      | `Этап 4 — DONE / VERIFIED`                                                                                                                   |
+| Stage 2                           | `DONE / VERIFIED`                                                                                                                            |
+| Stage 3                           | `DONE / VERIFIED`, gate пройден                                                                                                              |
+| Block B                           | `DONE / PASS`                                                                                                                                |
+| Stage 4 progress                  | TASK-403…411 реализованы; quality Gate 165 unit / 34 E2E, build, format/lint/type и оба audit pass; отдельные commits созданы, дерево чистое |
+| Stage 6 progress                  | `IN_PROGRESS`: изображения и выбранный Hero request в бюджете; simulated 4G LCP 4.6–5.9s (цель ≤2.5s), font critical path остаётся открытым  |
+| Ready for Stage 4                 | `DONE / VERIFIED`                                                                                                                            |
+| Blocking issues for Stage 4       | `NONE`                                                                                                                                       |
+| Blocking issues for public launch | `YES`, см. launch blocker register                                                                                                           |
+| Production readiness              | `NOT READY`                                                                                                                                  |
+| Current focus                     | Handoff на отдельные gates Stage 5 SEO, Stage 6 performance/a11y и Stage 8 launch readiness                                                  |
 
 ---
 
@@ -123,7 +123,7 @@
 | Block B | Проверка совместимости стека                           | `DONE / PASS`               | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                                                             |
 | 2       | Новый проект и core UI baseline                        | `DONE / VERIFIED`           | Чистый проект, стек, layout, тема, шрифты, токены, UI-kit, базовые тесты. История атомарна.                                                                                                                                                                                           |
 | 3       | Данные, калькулятор, форма, API                        | `DONE / VERIFIED`           | Пакеты 1–9 DONE: типы, справочники данных, config/dates/phone/pricing/uuid, SQLite-антиспам, security/request-body/logger/email, Zod-валидация, информационный калькулятор, `/api/booking`, `/api/health`, финальный gate: unit API contracts, e2e baseline, audit, clean git status. |
-| 4       | UI страниц                                             | `IN_PROGRESS`               | TASK-403…411 реализованы; проверка 2026-12-18: 20 unit-файлов / 165 tests, 34 E2E, format/lint/type/build/audit PASS. Отдельные Stage 4 commits и чистый Git status ещё не зафиксированы.                                                                                             |
+| 4       | UI страниц                                             | `DONE / VERIFIED`           | TASK-403…411 реализованы; 20 unit-файлов / 165 tests, 34 E2E, format/lint/type/build и оба audit PASS; отдельные commits созданы, чистый Git status подтверждён 2026-12-19.                                                                                                           |
 | 5       | SEO / Schema / legacy redirects                        | `PENDING`                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                     |
 | 6       | Тесты, audit, hero budget, accessibility               | `IN_PROGRESS`               | Image size/selected Hero request budgets pass; LCP 4.6–5.9s on simulated 4G (target ≤2.5s), font critical path and remaining Stage 6 gates open.                                                                                                                                      |
 | 7       | Деплой и smoke test                                    | `PENDING`                   | Atomic deploy, PM2, Nginx, SSL, prod checks; runtime-изображения уже включаются в git archive релиза, без внешних image symlinks.                                                                                                                                                     |
@@ -872,7 +872,7 @@ Threshold for v10.4.3: not reached
 
 ## 22. Stage 4 progress and remaining plan
 
-Stage 4 UI implementation and verification gate were run on `2026-12-18`. TASK-403…411 artifacts are present in the current worktree; full route and booking checks pass. Closure remains `IN_PROGRESS` until only the requested Stage 4 changes are committed separately and the pre-existing unrelated WIP is reconciled by its owner; no unrelated files were reset or committed.
+Stage 4 UI implementation and verification gate completed on `2026-12-19`. TASK-401…411 are implemented and verified; agreed remaining worktree changes were classified and committed in separate thematic commits. The tree is clean; no changes were reset.
 
 | Package | Content | Status | Evidence |
 | --- | --- | --- | --- |
@@ -881,7 +881,7 @@ Stage 4 UI implementation and verification gate were run on `2026-12-18`. TASK-4
 | 4 | Services catalog/detail/gallery/CTA | IMPLEMENTED / VERIFIED | `app/services/*`; smoke E2E |
 | 5 | Guest info, contacts, holiday prices, rules, privacy | IMPLEMENTED / VERIFIED | `app/{guest-info,contacts,holiday-prices,rules,privacy}/page.tsx`; smoke E2E |
 | 6–7 | Booking UI/API integration and error handling | IMPLEMENTED / VERIFIED | `components/widgets/BookingForm.tsx`; integration E2E |
-| 8 | Stage 4 quality gate | PASS on current worktree | 20 unit files / 165 tests; 34/34 serial E2E; format/lint/type-check/build; audits 0 |
+| 8 | Stage 4 quality gate | PASS, `DONE / VERIFIED` | 20 unit files / 165 tests; 34/34 serial E2E; format/lint/type-check/build; audits 0; clean git status |
 
 | ID | Task | Status |
 | --- | --- | --- |
@@ -905,15 +905,15 @@ Stage 4 UI implementation and verification gate were run on `2026-12-18`. TASK-4
 
 ```txt
 Stage 3: DONE / VERIFIED
-Stage 4: IN_PROGRESS (TASK-401/411 implementation verified; implementation, tests, security fixes committed; docs commit and clean worktree closure pending)
-Ready for Stage 4: YES (implementation and quality gate complete)
+Stage 4: DONE / VERIFIED (TASK-401/411 implementation, unit/E2E coverage and quality gate complete; commits recorded, clean worktree confirmed)
+Ready for Stage 4: DONE / VERIFIED
 Production readiness: NOT READY
 Public launch readiness: NOT READY
-Blocking issues for Stage 4: reconcile preserved user WIP, complete docs commit, then confirm clean status
+Blocking issues for Stage 4: NONE
 Blocking issues for public launch: YES
 Pending CHG count: 0
 Threshold for v10.4.3: not reached
-Current focus: preserve unrelated WIP, reconcile worktree, and record final clean-tree/docs closure
+Current focus: Stage 5 SEO, Stage 6 performance/a11y and Stage 8 launch readiness remain separate open gates
 ```
 
 ---
@@ -943,7 +943,7 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 
 ### 24.1 Stage 4 atomic commit record
 
-Ветка: `kodik/stage-4-ui-control`.
+Ветка: `kodik/stage-4-completion`.
 
 | Слой | Commit message |
 | --- | --- |
@@ -954,13 +954,15 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 | Остальные страницы + booking UI | `0373fb3 feat(stage-4): implement remaining pages and booking UI` |
 | Booking/page tests | `dae6ae5 test(stage-4): cover page and booking flows` |
 | Approved dev dependency security fix | `e6db9c4 fix(stage-4): resolve dev dependency audit advisories` |
-| Обновление плана и контрольного журнала | pending clean-tree reconciliation
+| Booking disabled unit test | `905ff47 test(stage-4): cover disabled booking endpoint` |
+| E2E runtime isolation/config | `6306a6f test(stage-4): isolate Playwright runtime state` |
+| E2E antispam database path | `6a52fc7 test(stage-4): use isolated antispam database in E2E` |
+| Новые Hero images | `adad6a5 feat(stage-4): update hero image assets` |
+| Final plan/control-journal closure | `27cde11 chore(stage-4): ignore isolated Playwright artifacts` (docs included) |
 
-Коммиты создаются по отдельным слоям; финальные сообщения и порядок проверяются в `git log`.
+Изменения E2E-конфигурации и новые runtime Hero assets были согласованным остатком worktree; они сохранены тематическими commits. Ничего не сбрасывалось.
 
-Реализационные, тестовые и разрешённые security изменения Stage 4 зафиксированы раздельными commits, отражёнными выше. До создания docs-коммита и финального `DONE / VERIFIED` требуется reconciliation сохранившихся сторонних worktree изменений; их не сбрасывать и не коммитить как Stage 4.
-
-### 24.2 Stage 4 completion worktree gate (2026-12-18)
+### 24.2 Stage 4 completion worktree gate (2026-12-19)
 
 | Проверка | Результат |
 | --- | --- |
@@ -975,9 +977,11 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 | `yarn audit` | PASS — 0 vulnerabilities after approved dev dependency security fix |
 | `yarn audit --groups dependencies` | PASS — 0 vulnerabilities |
 | `git diff --check` | PASS |
-| `git status --short` | NOT CLEAN — user WIP remains after scoped commits; preserved, not reset or committed wholesale |
+| Playwright isolation retry | Initial run exposed stale/shared test database; per-process SQLite path and isolated dist dir applied, serial rerun PASS — 34/34 |
+| Final targeted verification | `yarn format:check`, `yarn lint`, `yarn type-check`, `yarn test:run` (165/165), `yarn build`, `yarn audit`, `yarn audit --groups dependencies`, `yarn test:e2e --workers=1` (34/34): PASS |
+| `git status --short` | PASS — clean after scoped commits |
 
-Полный audit изначально показал 18 dev-tree advisories; по отдельному согласованию пользователя обновлены `vite` и resolutions для `cross-spawn`, `minimatch`, `semver`. Повторные full и production audits оба дают ноль. Отдельные implementation/test/security commits созданы и записаны в §24.1. Этап остаётся `IN_PROGRESS` до reconciliation пользовательского WIP, docs-коммита и clean-tree closure; `DONE / VERIFIED` не заявляется.
+Полный audit изначально показал 18 dev-tree advisories; по отдельному согласованию пользователя обновлены `vite` и resolutions для `cross-spawn`, `minimatch`, `semver`. Повторные full и production audits оба дают ноль. Implementation/test/security/E2E-isolation/asset commits созданы и записаны в §24.1. Сводная проверка дерева подтвердила clean status после scoped commits. Исключение generated `.next-playwright` dist из ESLint предотвращает попадание сгенерированных чанков в lint.
 
 ### 24.3 Stage 6 image/Hero budget commit record
 
@@ -1015,8 +1019,8 @@ docs(stage-3): record Stage 3 gate closure and accepted audit risk
 
 ```txt
 Stage 3: DONE / VERIFIED
-Stage 4: IN_PROGRESS
-Ready for Stage 4: YES (stage started)
+Stage 4: DONE / VERIFIED
+Ready for Stage 4: DONE / VERIFIED
 ```
 
 Конец журнала контроля этапов `control.v10.4.2.2-r1`.

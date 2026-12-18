@@ -9,7 +9,7 @@
 **Этап 2 (новый проект и core UI baseline):** ВЫПОЛНЕН, закрыт зелёным gate.  
 **Этап 3 — DONE / VERIFIED.**
 
-**Этап 4 — IN_PROGRESS:** главная страница и каталог коттеджей реализованы; остальные страницы и booking UI остаются в работе.
+**Этап 4 — DONE / VERIFIED (2026-12-19):** UI страниц и booking flow реализованы, проверены 165 unit / 34 E2E; format, lint, type-check, production build и оба dependency audit пройдены. SEO Stage 5, performance/a11y gates Stage 6 и launch Stage 8 остаются отдельными этапами.
 
 **Этап 6 — IN_PROGRESS:** image size budget и выбор Hero candidate проверены; LCP на simulated 4G не проходит из-за font critical path.
 **Дата фиксации Block B:** `2026-10-20`  
@@ -1254,19 +1254,19 @@ and/or ESLint 10 peer incompatibility.
 
 ### 4.1 Статус этапов
 
-| Этап    | Название                                               | Статус                    | Кратко                                                                                                                                                                                                                                                                                   |
-| ------- | ------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | DONE / residual by design | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. Шрифты и весь текущий набор готовых изображений версионируются в репозитории в `public/images/`; отдельный `shared/images` pipeline не используется.                                                                       |
-| 1       | Сведение продуктовых и архитектурных решений           | DONE                      | Решения зафиксированы в v10.4 FINAL. В v10.4.2 не пересматриваются.                                                                                                                                                                                                                      |
-| 1.5     | UI-merged RC2                                          | DONE                      | UI-детали из предыдущих версий сохранены там, где не противоречат v10.4. Конфликты решены в пользу v10.4 FINAL / v10.4.2.                                                                                                                                                                |
-| Block B | Проверка совместимости стека                           | DONE                      | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                                                                                                |
-| 2       | Новый проект и core UI baseline                        | DONE                      | Создан чистый проект, зафиксирован стек, реализованы layout, тема, шрифты, токены, UI-kit, базовые тесты. История закоммичена атомарно.                                                                                                                                                  |
-| 3       | Данные, калькулятор, форма, API                        | DONE / VERIFIED           | Типы, данные, серверные utilities, SQLite antispam, email, валидация, калькулятор, `/api/booking`, `/api/health`; gate пройден: 15 unit-файлов / 137 тестов, e2e baseline, build/lint/type-check/format.                                                                                 |
-| 4       | UI страниц                                             | IN_PROGRESS               | Реализация TASK-403…411 присутствует; обновлённый Gate (165 unit / 34 E2E, format/lint/type-check/build, audit) пройден. До `DONE / VERIFIED` нужны отдельные Stage 4 commits и чистый Git status; исходное дерево содержало чужие WIP-изменения, которые не включались/не откатывались. |
-| 5       | SEO / Schema / legacy redirects                        | PENDING                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                                                                                        |
-| 6       | Тесты, audit, hero budget, accessibility               | IN_PROGRESS               | Изображения в size budget, выбранный Hero request соответствует network budget; LCP 4.6–5.9s на simulated 4G (цель ≤2.5s), требуется font critical-path optimization, Lighthouse/axe, headers и прочие gates.                                                                            |
-| 7       | Деплой и smoke test                                    | PENDING                   | Atomic deploy, PM2, Nginx, SSL, health check; образы `public/images/` входят в git archive release, без `shared/images` symlinks.                                                                                                                                                        |
-| 8       | Наполнение и публичный запуск                          | PENDING                   | Замена launch blocker заглушек, финальные данные, финальный SEO/email/SSL/HSTS/monitoring.                                                                                                                                                                                               |
+| Этап    | Название                                               | Статус                    | Кратко                                                                                                                                                                                                             |
+| ------- | ------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0       | Подготовка среды, бренд-ассеты, hero-медиа, git/vscode | DONE / residual by design | Локальная среда переведена на Node.js 24.21.0 и Yarn 1.22.22. Шрифты и весь текущий набор готовых изображений версионируются в репозитории в `public/images/`; отдельный `shared/images` pipeline не используется. |
+| 1       | Сведение продуктовых и архитектурных решений           | DONE                      | Решения зафиксированы в v10.4 FINAL. В v10.4.2 не пересматриваются.                                                                                                                                                |
+| 1.5     | UI-merged RC2                                          | DONE                      | UI-детали из предыдущих версий сохранены там, где не противоречат v10.4. Конфликты решены в пользу v10.4 FINAL / v10.4.2.                                                                                          |
+| Block B | Проверка совместимости стека                           | DONE                      | Подтверждены Node.js 24.21.0, Yarn 1.22.22, Next 16, React 19, TypeScript 5.9, Tailwind 4, better-sqlite3, Nodemailer, Zod 4, Vitest 5, Playwright, ESLint flat config workaround, audit.                          |
+| 2       | Новый проект и core UI baseline                        | DONE                      | Создан чистый проект, зафиксирован стек, реализованы layout, тема, шрифты, токены, UI-kit, базовые тесты. История закоммичена атомарно.                                                                            |
+| 3       | Данные, калькулятор, форма, API                        | DONE / VERIFIED           | Типы, данные, серверные utilities, SQLite antispam, email, валидация, калькулятор, `/api/booking`, `/api/health`; gate пройден: 15 unit-файлов / 137 тестов, e2e baseline, build/lint/type-check/format.           |
+| 4       | UI страниц                                             | DONE / VERIFIED           | TASK-401…411 реализованы и проверены: 165 unit / 34 E2E, format/lint/type-check/build, audit; clean worktree и тематические commits подтверждены 2026-12-19.                                                       |
+| 5       | SEO / Schema / legacy redirects                        | PENDING                   | Metadata, sitemap, robots, Schema.org, редиректы.                                                                                                                                                                  |
+| 6       | Тесты, audit, hero budget, accessibility               | IN_PROGRESS               | Изображения в size budget, выбранный Hero request соответствует network budget; LCP 4.6–5.9s на simulated 4G (цель ≤2.5s), требуется font critical-path optimization, Lighthouse/axe, headers и прочие gates.      |
+| 7       | Деплой и smoke test                                    | PENDING                   | Atomic deploy, PM2, Nginx, SSL, health check; образы `public/images/` входят в git archive release, без `shared/images` symlinks.                                                                                  |
+| 8       | Наполнение и публичный запуск                          | PENDING                   | Замена launch blocker заглушек, финальные данные, финальный SEO/email/SSL/HSTS/monitoring.                                                                                                                         |
 
 ### 4.2 Важное изменение процедуры коммита
 
@@ -1430,17 +1430,19 @@ git status --short
 
 UI-детали сохраняются из разделов настоящего плана с учётом изменений v10.4 / v10.4.2.
 
-#### Текущее состояние Этапа 4 (контрольный прогон 2026-12-18)
+#### Текущее состояние Этапа 4 (финальный Gate 2026-12-19)
 
-- TASK-401/402: главная и каталог `/cottages` реализованы; прежние отдельные коммиты отражены в журнале контроля.
+- TASK-401/402: главная и каталог `/cottages` реализованы и отражены в отдельных коммитах.
 - TASK-403…409: страницы коттеджей и услуг, инфостраницы, booking UI/API error handling и страницы ошибок реализованы; существующие маршруты и сценарии проверены smoke/E2E.
-- TASK-410/411: page baseline и booking/API e2e покрыты; интеграционный suite включает успешную заявку, honeypot, валидацию, матрицу структурированных API-ошибок, duplicate и pending duplicate.
+- TASK-410/411: page baseline и booking/API E2E покрыты; suite включает успешную заявку, honeypot, валидацию, матрицу структурированных API-ошибок, duplicate и pending duplicate.
 - Ошибки API обрабатываются по структурированному `BookingErrorCode` независимо от HTTP 5xx; HTML/невалидный ответ и сетевой сбой остаются в безопасном недоступном fallback.
-- На 2026-12-18: `yarn format:check`, `yarn lint`, `yarn type-check`, `yarn test:run` (20 файлов / 165 тестов), `yarn build`, `yarn test:e2e --workers=1` (34/34), `yarn audit` и `yarn audit --groups dependencies` — PASS / 0 advisories.
-- Статус этапа остаётся `IN_PROGRESS`: на исходном Git worktree уже находились незакоммиченные изменения; отдельные commits Stage 4 и чистый `git status` ещё не получены. Пользовательские WIP сохранены.
+- Изменённая форма фактически находится в `components/widgets/BookingForm.tsx`; устаревший путь из первоначальной формулировки не требовал переноса компонента.
+- На 2026-12-19: `yarn format:check`, `yarn lint`, `yarn type-check`, `yarn test:run` (20 файлов / 165 тестов), `yarn build`, `yarn test:e2e --workers=1` (34/34), `yarn audit` и `yarn audit --groups dependencies` — PASS / 0 advisories.
+- E2E использует отдельные порт, Next dist directory и SQLite-файл; созданные build/test artifacts исключены из Git и lint/format.
+- Stage 4 изменения сохранены раздельными коммитами; финальный контроль подтвердил чистый Git status.
 - Открытые launch blockers по неподтверждённым ценам, условиям и юридическим данным остаются в последующих этапах и не являются завершёнными данным UI Gate.
 
-Рекомендуемая серия коммитов Этапа 4 — по слоям: UI/страницы и booking form, исправление клиентской обработки ошибок, тесты, разрешённый security dependency fix, затем документация/gate. Перед финальным `DONE / VERIFIED` зафиксировать только согласованные Stage 4 изменения и проверить отсутствие непреднамеренно включённых пользовательских WIP.
+Статус: `DONE / VERIFIED`. Handoff: Stage 5 SEO/Schema/redirects остаётся `PENDING`; Stage 6 performance/a11y и полный Lighthouse/4G gate остаётся `IN_PROGRESS`; Stage 8 launch/content readiness остаётся `PENDING`. Этот Gate не объявляет их закрытыми.
 
 ### 4.6 Этап 5 — SEO, redirects, schema, sitemap
 

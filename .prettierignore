@@ -1,3 +1,4 @@
 .next/
+.next-playwright/
 .next-playwright-*/
 .playwright-e2e/
