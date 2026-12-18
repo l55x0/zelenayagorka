@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { AnimatedMessage } from "@/components/ui/AnimatedMessage";
 import { cn } from "@/lib/cn";
 
 type CheckboxProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -43,11 +44,11 @@ export function Checkbox({ label, error, className, id, ...props }: CheckboxProp
         />
         <span>{label}</span>
       </label>
-      {error ? (
-        <p id={errorId} className="text-sm text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      ) : null}
+      <AnimatedMessage
+        id={errorId}
+        message={error}
+        className="text-sm text-red-600 dark:text-red-400"
+      />
     </div>
   );
 }

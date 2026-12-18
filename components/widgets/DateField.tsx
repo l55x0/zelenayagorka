@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { AnimatedMessage } from "@/components/ui/AnimatedMessage";
 import { Input } from "@/components/ui/Input";
 import { addUtcDays, formatDateISO, getTodayYekaterinburg, parseDateISO } from "@/lib/dates";
 import { cn } from "@/lib/cn";
@@ -281,6 +282,7 @@ export function DateField({
       <div className="hidden space-y-1 md:block">
         <span id={labelId} className="text-bark dark:text-sand block text-sm font-medium">
           {label}
+          {required ? <span className="ml-1 text-red-600 dark:text-red-400">*</span> : null}
         </span>
         <div ref={rootRef} className="relative">
           <button
@@ -410,11 +412,11 @@ export function DateField({
                     })}
                   </div>
 
-                  {error ? (
-                    <p id={errorId} className="mt-3 text-sm text-red-600 dark:text-red-400">
-                      {error}
-                    </p>
-                  ) : null}
+                  <AnimatedMessage
+                    id={errorId}
+                    message={error}
+                    className="mt-3 text-sm text-red-600 dark:text-red-400"
+                  />
                 </div>,
                 document.body,
               )

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type InputHTMLAttributes } from "react";
+import { AnimatedMessage } from "@/components/ui/AnimatedMessage";
 import { cn } from "@/lib/cn";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -17,6 +18,7 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
     <div className="space-y-1">
       <label htmlFor={inputId} className="text-bark dark:text-sand block text-sm font-medium">
         {label}
+        {props.required ? <span className="ml-1 text-red-600 dark:text-red-400">*</span> : null}
       </label>
       <input
         id={inputId}
@@ -29,11 +31,11 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
         )}
         {...props}
       />
-      {error ? (
-        <p id={errorId} className="text-sm text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      ) : null}
+      <AnimatedMessage
+        id={errorId}
+        message={error}
+        className="text-sm text-red-600 dark:text-red-400"
+      />
     </div>
   );
 }

@@ -155,6 +155,96 @@ test.describe("booking form and API integration", () => {
     expect(submittedPayload).not.toHaveProperty("calculatorSnapshot");
   });
 
+  test("scrolls the validation summary into view on mobile and desktop", async ({ page }) => {
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/booking");
+      await page.getByRole("button", { name: "Далее" }).click();
+
+      const summary = page
+        .getByRole("alert")
+        .filter({ hasText: "Проверьте форму: найдены ошибки" });
+      await expect(summary).toBeVisible();
+      const heading = page.getByRole("heading", { name: "Оставить заявку" });
+      await expect
+        .poll(() => heading.evaluate((element) => element.getBoundingClientRect().top))
+        .toBeGreaterThan(60);
+      await expect
+        .poll(() => heading.evaluate((element) => element.getBoundingClientRect().top))
+        .toBeLessThan(140);
+      await expect
+        .poll(() => summary.evaluate((element) => element.getBoundingClientRect().top))
+        .toBeGreaterThan(100);
+    }
+  });
+
+  test("keeps the required-fields note evenly spaced above the step buttons", async ({ page }) => {
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/booking");
+
+      const footer = page.locator("form > div").last();
+      const note = footer.getByText(/обязательное поле/);
+      await expect(note).toBeVisible();
+      const spacing = await note.evaluate((element) => {
+        const parent = element.parentElement;
+        const button = parent?.querySelector("button");
+        if (!parent || !button) throw new Error("Footer note or action button not found");
+        return {
+          dividerToNote: element.getBoundingClientRect().top - parent.getBoundingClientRect().top,
+          noteToButton: button.getBoundingClientRect().top - element.getBoundingClientRect().bottom,
+        };
+      });
+
+      expect(spacing.dividerToNote).toBeGreaterThanOrEqual(10);
+      expect(spacing.dividerToNote).toBeLessThanOrEqual(15);
+      expect(spacing.noteToButton).toBeGreaterThanOrEqual(10);
+      expect(spacing.noteToButton).toBeLessThanOrEqual(15);
+    }
+  });
+
+  test("shows required markers and validates fields as the user types", async ({ page }) => {
+    await page.goto("/booking");
+    await expect(page.getByText(/обязательное поле/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Дата заезда\\*/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Далее" }).click();
+    await expect(page.locator("#booking-objects-error")).toBeVisible();
+    const cottageOne = page.getByRole("checkbox", { name: "Коттедж №1" });
+    await page
+      .locator("label")
+      .filter({ has: cottageOne })
+      .click({ position: { x: 10, y: 10 } });
+    await page.getByRole("button", { name: "Далее" }).click();
+
+    const fullName = page.getByLabel("ФИО");
+    const phone = page.getByLabel("Телефон");
+    const email = page.getByLabel("Email");
+    await fullName.fill("А");
+    await phone.fill("12345");
+    await email.fill("not-an-email");
+
+    const fullNameError = fullName.locator("xpath=..").locator('[id$="-error"]');
+    const phoneError = phone.locator("xpath=..").locator('[id$="-error"]');
+    const emailError = email.locator("xpath=..").locator('[id$="-error"]');
+    await expect(fullNameError).toBeVisible();
+    await expect(phoneError).toBeVisible();
+    await expect(emailError).toBeVisible();
+
+    await fullName.fill("Иван Петров");
+    await phone.fill("+7 (999) 123-45-67");
+    await email.fill("ivan@example.com");
+    await expect(fullNameError).toBeHidden();
+    await expect(phoneError).toBeHidden();
+    await expect(emailError).toBeHidden();
+  });
+
   test("returns the honeypot fake success without creating an antispam record", async ({
     page,
   }) => {
@@ -202,7 +292,11 @@ test.describe("booking form and API integration", () => {
     });
     await submitBookingForm(page);
 
-    await expect(page.getByText("Укажите корректный российский номер телефона.")).toBeVisible();
+    await expect(
+      page
+        .locator('[id$="-error"]')
+        .filter({ hasText: "Укажите корректный российский номер телефона." }),
+    ).toBeVisible();
     await expect(page.getByLabel("ФИО")).toHaveValue("E2E Validation Example");
     await expect(page.getByLabel("Телефон")).toHaveValue("+7 (999) 555-66-77");
     await expect(page.getByLabel("Email")).toHaveValue("validation@example.com");

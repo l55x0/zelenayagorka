@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleAlert, Minus, Plus } from "lucide-react";
 
+import { AnimatedMessage } from "@/components/ui/AnimatedMessage";
 import { Button } from "@/components/ui/Button";
 import { BookingUnavailable } from "@/components/widgets/BookingUnavailable";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -150,38 +151,13 @@ export function BookingForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUnavailable, setIsUnavailable] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const validationSummaryRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToValidationSummaryRef = useRef(false);
   const outcomeRef = useRef<HTMLDivElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
 
   const selectedOptions = bookingOptions.filter((option) => selectedObjectIds.includes(option.id));
-  const guestsCount = Number(values.guests);
-  const restStepHasErrors = Boolean(
-    fieldErrors.objectIds || fieldErrors.checkIn || fieldErrors.checkOut || fieldErrors.guests,
-  );
-  const restStepIsValid =
-    selectedObjectIds.length > 0 &&
-    Boolean(parseDateISO(values.checkIn)) &&
-    values.checkIn >= initialCheckIn &&
-    Boolean(parseDateISO(values.checkOut)) &&
-    values.checkOut > values.checkIn &&
-    Number.isInteger(guestsCount) &&
-    guestsCount >= 1 &&
-    guestsCount <= 100 &&
-    !restStepHasErrors;
-  const normalizedFullName = values.fullName.trim().replace(/\s+/g, " ");
-  const contactsStepHasErrors = Boolean(
-    fieldErrors.fullName || fieldErrors.phone || fieldErrors.email || fieldErrors.comment,
-  );
-  const contactsStepIsValid =
-    normalizedFullName.length >= 2 &&
-    normalizedFullName.length <= 100 &&
-    Boolean(normalizeRussianPhone(values.phone)) &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()) &&
-    values.phone.length <= 30 &&
-    values.email.length <= 254 &&
-    values.comment.length <= 1000 &&
-    !contactsStepHasErrors;
 
   useEffect(() => {
     if (!success && !isUnavailable) {
@@ -195,35 +171,153 @@ export function BookingForm({
     });
   }, [isUnavailable, success]);
 
+  useEffect(() => {
+    if (!shouldScrollToValidationSummaryRef.current) {
+      return;
+    }
+    shouldScrollToValidationSummaryRef.current = false;
+    let scrollTimeout = 0;
+    const frame = window.requestAnimationFrame(() => {
+      scrollTimeout = window.setTimeout(() => {
+        const summary = validationSummaryRef.current;
+        const formHeading = document.getElementById("booking-request-heading");
+        if (summary && formHeading) {
+          const headerHeight =
+            document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+          const targetTop =
+            window.scrollY + formHeading.getBoundingClientRect().top - headerHeight - 48;
+          window.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: "auto",
+          });
+          summary.focus({ preventScroll: true });
+        }
+      }, 220);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(scrollTimeout);
+    };
+  }, [currentStep, fieldErrors]);
+
   const markUnavailable = () => {
     setIsUnavailable(true);
     onUnavailable?.();
   };
 
+  const showValidationErrors = (errors: ValidationFieldError, step = currentStep) => {
+    shouldScrollToValidationSummaryRef.current = Object.values(errors).some(Boolean);
+    setFieldErrors(errors);
+    if (step !== currentStep) {
+      setCurrentStep(step);
+    }
+  };
+
+  const validateField = (field: keyof FormValues, nextValues: FormValues): string | undefined => {
+    switch (field) {
+      case "fullName": {
+        const fullName = nextValues.fullName.trim().replace(/\s+/g, " ");
+        if (fullName.length < 2) return "ФИО должно содержать минимум 2 символа.";
+        if (fullName.length > 100) return "ФИО не должно превышать 100 символов.";
+        return undefined;
+      }
+      case "phone":
+        if (!nextValues.phone.trim()) return "Укажите номер телефона.";
+        if (nextValues.phone.length > 30) return "Телефон не должен превышать 30 символов.";
+        if (!normalizeRussianPhone(nextValues.phone)) {
+          return "Укажите корректный российский номер телефона.";
+        }
+        return undefined;
+      case "email":
+        if (!nextValues.email.trim()) return "Укажите email.";
+        if (nextValues.email.length > 254) return "Email не должен превышать 254 символов.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextValues.email.trim())) {
+          return "Укажите корректный email.";
+        }
+        return undefined;
+      case "comment":
+        return nextValues.comment.length > 1000
+          ? "Комментарий не должен превышать 1000 символов."
+          : undefined;
+      case "checkIn":
+        if (!parseDateISO(nextValues.checkIn)) return "Укажите корректную дату заезда.";
+        if (nextValues.checkIn < initialCheckIn) {
+          return "Дата заезда не может быть раньше завтрашнего дня.";
+        }
+        return undefined;
+      case "checkOut":
+        if (!parseDateISO(nextValues.checkOut)) return "Укажите корректную дату выезда.";
+        if (nextValues.checkOut <= nextValues.checkIn) {
+          return "Дата выезда должна быть позже даты заезда.";
+        }
+        if (parseDateISO(nextValues.checkIn)) {
+          const nights =
+            (parseDateISO(nextValues.checkOut)!.getTime() -
+              parseDateISO(nextValues.checkIn)!.getTime()) /
+            86_400_000;
+          if (nights > 365) return "Максимальный срок — 365 ночей.";
+        }
+        return undefined;
+      case "guests": {
+        const guests = Number(nextValues.guests);
+        return !Number.isInteger(guests) || guests < 1 || guests > 100
+          ? "Укажите количество гостей от 1 до 100."
+          : undefined;
+      }
+      case "consent":
+        return nextValues.consent
+          ? undefined
+          : "Подтвердите согласие на обработку персональных данных.";
+      case "birthday":
+        return undefined;
+    }
+  };
+
   const updateField = <K extends keyof FormValues>(field: K, value: FormValues[K]) => {
     idempotencyKeyRef.current = null;
+    const nextValues = { ...values, [field]: value };
     setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined, root: undefined }));
+    const error = validateField(field, nextValues);
+    setFieldErrors((current) => ({
+      ...current,
+      [field]: error,
+      ...(field === "checkIn" ? { checkOut: validateField("checkOut", nextValues) } : {}),
+      root: undefined,
+    }));
     setSubmitError("");
   };
 
   const toggleObject = (id: string) => {
     idempotencyKeyRef.current = null;
-    setSelectedObjectIds((current) =>
-      current.includes(id) ? current.filter((selectedId) => selectedId !== id) : [...current, id],
-    );
-    setFieldErrors((current) => ({ ...current, objectIds: undefined, root: undefined }));
+    const nextObjectIds = selectedObjectIds.includes(id)
+      ? selectedObjectIds.filter((selectedId) => selectedId !== id)
+      : [...selectedObjectIds, id];
+    setSelectedObjectIds(nextObjectIds);
+    setFieldErrors((current) => ({
+      ...current,
+      objectIds:
+        nextObjectIds.length > 0 ? undefined : "Выберите коттедж или дополнительную услугу.",
+      root: undefined,
+    }));
     setSubmitError("");
   };
 
   const updateCheckIn = (checkIn: string) => {
-    updateField("checkIn", checkIn);
-    if (checkIn && values.checkOut <= checkIn) {
-      const parsedCheckIn = parseDateISO(checkIn);
-      if (parsedCheckIn) {
-        updateField("checkOut", formatDateISO(addUtcDays(parsedCheckIn, 1)));
-      }
-    }
+    const parsedCheckIn = parseDateISO(checkIn);
+    const checkOut =
+      checkIn && values.checkOut <= checkIn && parsedCheckIn
+        ? formatDateISO(addUtcDays(parsedCheckIn, 1))
+        : values.checkOut;
+    const nextValues = { ...values, checkIn, checkOut };
+    idempotencyKeyRef.current = null;
+    setValues((current) => ({ ...current, checkIn, checkOut }));
+    setFieldErrors((current) => ({
+      ...current,
+      checkIn: validateField("checkIn", nextValues),
+      checkOut: validateField("checkOut", nextValues),
+      root: undefined,
+    }));
+    setSubmitError("");
   };
 
   const adjustGuests = (amount: number) => {
@@ -263,7 +357,7 @@ export function BookingForm({
       errors.guests = "Укажите количество гостей от 1 до 100.";
     }
 
-    setFieldErrors(errors);
+    showValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
@@ -299,7 +393,7 @@ export function BookingForm({
       errors.comment = "Комментарий не должен превышать 1000 символов.";
     }
 
-    setFieldErrors(errors);
+    showValidationErrors(errors);
     if (Object.keys(errors).length === 0) {
       updateField("fullName", fullName);
       return true;
@@ -334,35 +428,34 @@ export function BookingForm({
     setFieldErrors({});
 
     if (selectedObjectIds.length === 0) {
-      setFieldErrors({ objectIds: "Выберите коттедж или дополнительную услугу." });
-      goToStep(1);
+      showValidationErrors({ objectIds: "Выберите коттедж или дополнительную услугу." }, 1);
       return;
     }
 
     if (!values.checkIn || !values.checkOut) {
-      setFieldErrors({
-        ...(!values.checkIn ? { checkIn: "Укажите дату заезда." } : {}),
-        ...(!values.checkOut ? { checkOut: "Укажите дату выезда." } : {}),
-      });
-      goToStep(1);
+      showValidationErrors(
+        {
+          ...(!values.checkIn ? { checkIn: "Укажите дату заезда." } : {}),
+          ...(!values.checkOut ? { checkOut: "Укажите дату выезда." } : {}),
+        },
+        1,
+      );
       return;
     }
 
     if (values.checkOut <= values.checkIn) {
-      setFieldErrors({ checkOut: "Дата выезда должна быть позже даты заезда." });
-      goToStep(1);
+      showValidationErrors({ checkOut: "Дата выезда должна быть позже даты заезда." }, 1);
       return;
     }
 
     const guests = Number(values.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 100) {
-      setFieldErrors({ guests: "Укажите количество гостей от 1 до 100." });
-      goToStep(1);
+      showValidationErrors({ guests: "Укажите количество гостей от 1 до 100." }, 1);
       return;
     }
 
     if (!values.consent) {
-      setFieldErrors({ consent: "Подтвердите согласие на обработку персональных данных." });
+      showValidationErrors({ consent: "Подтвердите согласие на обработку персональных данных." });
       return;
     }
 
@@ -409,13 +502,14 @@ export function BookingForm({
 
       if (isBookingErrorResponse(result)) {
         const errors = result.fields ?? {};
-        setFieldErrors(errors);
+        const errorStep =
+          errors.objectIds || errors.checkIn || errors.checkOut || errors.guests
+            ? 1
+            : errors.fullName || errors.phone || errors.email || errors.comment
+              ? 2
+              : currentStep;
+        showValidationErrors(errors, errorStep);
         setSubmitError(getErrorMessage(result.error));
-        if (errors.objectIds || errors.checkIn || errors.checkOut || errors.guests) {
-          goToStep(1);
-        } else if (errors.fullName || errors.phone || errors.email || errors.comment) {
-          goToStep(2);
-        }
       } else {
         markUnavailable();
       }
@@ -466,19 +560,38 @@ export function BookingForm({
 
   return (
     <form ref={formRef} className="scroll-mt-24 space-y-6" onSubmit={handleSubmit}>
-      {submitError ? (
+      <AnimatedMessage
+        visible={Object.values(fieldErrors).some(Boolean)}
+        className="scroll-mt-24 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 outline-none dark:border-red-400/40 dark:bg-red-950/30 dark:text-red-200"
+      >
         <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-400/40 dark:bg-red-950/30 dark:text-red-200"
+          ref={validationSummaryRef}
+          tabIndex={-1}
+          role={Object.values(fieldErrors).some(Boolean) ? "alert" : undefined}
         >
-          <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">Не удалось отправить заявку</p>
-            <p className="mt-1">{submitError}</p>
-            {fieldErrors.root ? <p className="mt-1">{fieldErrors.root}</p> : null}
-          </div>
+          <p className="font-semibold">Проверьте форму: найдены ошибки</p>
+          <ul className="mt-2 list-inside list-disc space-y-1">
+            {Object.entries(fieldErrors)
+              .filter((entry): entry is [string, string] => Boolean(entry[1]))
+              .map(([field, message]) => (
+                <li key={field}>{message}</li>
+              ))}
+          </ul>
         </div>
-      ) : null}
+      </AnimatedMessage>
+      <AnimatedMessage
+        message={submitError}
+        visible={Boolean(submitError)}
+        role="alert"
+        className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-400/40 dark:bg-red-950/30 dark:text-red-200"
+      >
+        <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <div>
+          <p className="font-semibold">Не удалось отправить заявку</p>
+          <p className="mt-1">{submitError}</p>
+          {fieldErrors.root ? <p className="mt-1">{fieldErrors.root}</p> : null}
+        </div>
+      </AnimatedMessage>
 
       <section aria-label="Прогресс заполнения" className="space-y-4">
         <ol className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -537,7 +650,7 @@ export function BookingForm({
         <div className="space-y-6">
           <fieldset aria-describedby={fieldErrors.objectIds ? "booking-objects-error" : undefined}>
             <legend className="text-bark dark:text-sand font-display mb-3 font-semibold">
-              Что хотите забронировать?
+              Что хотите забронировать? <span className="text-red-600 dark:text-red-400">*</span>
             </legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {bookingOptions.map((option) => {
@@ -607,7 +720,7 @@ export function BookingForm({
                 htmlFor="booking-guests"
                 className="text-bark dark:text-sand block text-sm font-medium"
               >
-                Количество гостей
+                Количество гостей <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <div
                 className={cn(
@@ -806,6 +919,7 @@ export function BookingForm({
           <Checkbox
             name="consent"
             checked={values.consent}
+            aria-required="true"
             error={fieldErrors.consent}
             onChange={(event) => updateField("consent", event.target.checked)}
             label={
@@ -817,7 +931,7 @@ export function BookingForm({
                 >
                   Политикой конфиденциальности
                 </Link>
-                .
+                . <span className="text-red-600 dark:text-red-400">*</span>
               </>
             }
           />
@@ -829,54 +943,61 @@ export function BookingForm({
         <input id="booking-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="border-line-light dark:border-line-dark grid grid-cols-2 gap-3 border-t pt-5 sm:flex sm:items-center sm:justify-between">
-        {currentStep > 1 ? (
-          <Button
-            type="button"
-            variant="secondary"
-            className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
-            onClick={() => goToStep((currentStep - 1) as BookingStep)}
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Назад
-          </Button>
-        ) : (
-          <span className="hidden sm:block" />
-        )}
-        {currentStep === 1 ? (
-          <Button
-            type="button"
-            className="col-span-2 h-12 w-full px-3 text-sm whitespace-nowrap sm:col-span-1 sm:w-auto sm:px-4"
-            disabled={!restStepIsValid || isSubmitting}
-            onClick={continueToContacts}
-          >
-            Далее
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-        ) : currentStep === 2 ? (
-          <Button
-            type="button"
-            aria-label="Проверить данные"
-            className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
-            disabled={!contactsStepIsValid || isSubmitting}
-            onClick={continueToReview}
-          >
-            <span className="sm:hidden">Проверить</span>
-            <span className="hidden sm:inline">Проверить данные</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-        ) : (
-          <Button
-            type="submit"
-            loading={isSubmitting}
-            aria-label="Отправить заявку"
-            className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
-          >
-            <span className="sm:hidden">Отправить</span>
-            <span className="hidden sm:inline">Отправить заявку</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-        )}
+      <div className="border-line-light dark:border-line-dark space-y-3 border-t pt-3">
+        <p className="text-bark-soft dark:text-sand/70 text-sm">
+          <span className="text-red-600 dark:text-red-400">*</span> — обязательное поле. Для
+          отправки заявки нужны объект размещения, даты, количество гостей, ФИО, телефон, email и
+          согласие на обработку данных.
+        </p>
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-between">
+          {currentStep > 1 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
+              onClick={() => goToStep((currentStep - 1) as BookingStep)}
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Назад
+            </Button>
+          ) : (
+            <span className="hidden sm:block" />
+          )}
+          {currentStep === 1 ? (
+            <Button
+              type="button"
+              className="col-span-2 h-12 w-full px-3 text-sm whitespace-nowrap sm:col-span-1 sm:w-auto sm:px-4"
+              disabled={isSubmitting}
+              onClick={continueToContacts}
+            >
+              Далее
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          ) : currentStep === 2 ? (
+            <Button
+              type="button"
+              aria-label="Проверить данные"
+              className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
+              disabled={isSubmitting}
+              onClick={continueToReview}
+            >
+              <span className="sm:hidden">Проверить</span>
+              <span className="hidden sm:inline">Проверить данные</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              loading={isSubmitting}
+              aria-label="Отправить заявку"
+              className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
+            >
+              <span className="sm:hidden">Отправить</span>
+              <span className="hidden sm:inline">Отправить заявку</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
       </div>
     </form>
   );
