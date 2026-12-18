@@ -14,6 +14,7 @@ const TEST_ENV = {
   ANTISPAM_DB_PATH: ":memory:",
   DUPLICATE_SECRET: "test-duplicate-secret",
   EMAIL_DRY_RUN: "true",
+  BOOKING_FORM_ENABLED: "true",
 };
 
 function applyEnv(): void {
@@ -94,6 +95,17 @@ describe("POST /api/booking", () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.doUnmock("@/lib/email");
+  });
+
+  it("returns service unavailable when booking is disabled", async () => {
+    process.env.BOOKING_FORM_ENABLED = "false";
+    const route = await import("@/app/api/booking/route");
+    const response = await route.POST(createRequest(validPayload()));
+    const json = (await response.json()) as { ok?: boolean; error?: string };
+
+    expect(response.status).toBe(503);
+    expect(json.ok).toBe(false);
+    expect(json.error).toBe("service_unavailable");
   });
 
   it("accepts a valid booking request", async () => {
