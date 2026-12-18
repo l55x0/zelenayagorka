@@ -13,7 +13,8 @@ type BookingFormValues = {
 
 const CHECK_IN = "2030-01-10";
 const CHECK_OUT = "2030-01-12";
-const ANTISPAM_DATABASE_PATH = path.join(process.cwd(), ".playwright-e2e", "antispam.sqlite");
+const ANTISPAM_DATABASE_PATH =
+  process.env.ANTISPAM_DB_PATH ?? path.join(process.cwd(), ".playwright-e2e", "antispam.sqlite");
 const DUPLICATE_SECRET = "playwright-only-duplicate-secret";
 
 async function fillBookingForm(page: Page, values: BookingFormValues): Promise<void> {
