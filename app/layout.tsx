@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   },
   description:
     "Информационный сайт базы отдыха «Зелёная Горка»: коттеджи, услуги, праздничные тарифы, полезная информация, контакты и заявка.",
+  icons: { icon: "/images/brand/favicon-32.png" },
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,

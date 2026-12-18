@@ -29,12 +29,15 @@ export function Header() {
   return (
     <>
       <header className="border-line-light bg-sand/80 dark:border-line-dark dark:bg-dark-bg/80 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
           <Link href="/" aria-label="На главную" className="flex items-center">
             <LogoMonogram />
           </Link>
 
-          <nav aria-label="Основная навигация" className="hidden items-center gap-1 lg:flex">
+          <nav
+            aria-label="Основная навигация"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+          >
             {mainNav.map((item) => {
               const active = isActive(pathname, item.href);
 

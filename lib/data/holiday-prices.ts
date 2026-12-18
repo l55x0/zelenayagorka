@@ -14,7 +14,21 @@ export const specialPeriods: SpecialPeriod[] = [
     isMock: true,
     description:
       "DEV/TEST mock. На проде не применяется автоматически и не должен отображаться как финальная цена.",
-    cottageIds: allCottageIds,
+    cottageIds: ["cottage-1", "cottage-2"],
+    cottageOffers: [
+      {
+        cottageId: "cottage-1",
+        priceIncreasePercent: 10,
+        prepayPercent: 50,
+        prepayNonRefundable: true,
+      },
+      {
+        cottageId: "cottage-2",
+        priceIncreasePercent: 10,
+        prepayPercent: 50,
+        prepayNonRefundable: true,
+      },
+    ],
   },
   {
     id: "mock-may-2027",

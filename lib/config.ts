@@ -140,6 +140,7 @@ if (contractErrors.length > 0) {
 export const config = {
   siteUrl: readEnv("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000",
   isProduction: readEnv("NODE_ENV") === "production",
+  bookingFormEnabled: parseBooleanEnv("BOOKING_FORM_ENABLED", true),
   consentVersion: "2026-10-21-v1",
   emailDryRun: parseBooleanEnv("EMAIL_DRY_RUN", true),
   antispamDbPath: readEnv("ANTISPAM_DB_PATH") ?? "./data/zg-antispam.db",

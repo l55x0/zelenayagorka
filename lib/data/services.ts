@@ -1,5 +1,34 @@
 import type { Service } from "@/types";
 
+const serviceImageCounts: Record<string, number> = {
+  "banya-1": 8,
+  "banya-2": 8,
+  chan: 5,
+  besedka: 7,
+  palatka: 6,
+  "sup-board": 2,
+};
+
+function createServiceImages(serviceId: string, serviceName: string): Service["images"] {
+  const imageCount = serviceImageCounts[serviceId];
+  if (!imageCount) {
+    throw new Error(`Не найдена конфигурация фотографий услуги: ${serviceId}`);
+  }
+
+  const imagePath = (index: number) => `/images/services/${serviceId}/${index}.webp`;
+
+  return {
+    hero: imagePath(1),
+    gallery: Array.from({ length: imageCount - 1 }, (_, index) => {
+      const photoNumber = index + 2;
+      return {
+        src: imagePath(photoNumber),
+        alt: `Фотография услуги «${serviceName}», фото ${photoNumber}`,
+      };
+    }),
+  };
+}
+
 export const additionalServicesId = "additional-services";
 
 export const services: Service[] = [
@@ -17,10 +46,7 @@ export const services: Service[] = [
     prepayment: "50% невозвратная",
     deposit: 0,
     priceOnRequest: false,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("banya-1", "Баня №1"),
     isAvailableForBooking: true,
   },
   {
@@ -37,10 +63,7 @@ export const services: Service[] = [
     prepayment: "50% невозвратная",
     deposit: 0,
     priceOnRequest: false,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("banya-2", "Баня №2"),
     isAvailableForBooking: true,
   },
   {
@@ -57,10 +80,7 @@ export const services: Service[] = [
     prepayment: "50% невозвратная",
     deposit: null,
     priceOnRequest: false,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("chan", "Чан"),
     isAvailableForBooking: true,
   },
   {
@@ -77,10 +97,7 @@ export const services: Service[] = [
     prepayment: "2 000 ₽ в будни / 4 000 ₽ в выходные",
     deposit: 0,
     priceOnRequest: false,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("besedka", "Беседка"),
     isAvailableForBooking: true,
   },
   {
@@ -97,10 +114,7 @@ export const services: Service[] = [
     prepayment: "2 500 ₽ предоплата / 2 500 ₽ при заезде",
     deposit: null,
     priceOnRequest: false,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("palatka", "Палатка"),
     isAvailableForBooking: true,
   },
   {
@@ -117,10 +131,7 @@ export const services: Service[] = [
     prepayment: "50%",
     deposit: null,
     priceOnRequest: true,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createServiceImages("sup-board", "SUP-борд"),
     isAvailableForBooking: true,
   },
 ];

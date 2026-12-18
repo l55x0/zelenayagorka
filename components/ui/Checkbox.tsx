@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type CheckboxProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string;
+  label: ReactNode;
   error?: string;
 };
 
@@ -27,8 +27,19 @@ export function Checkbox({ label, error, className, id, ...props }: CheckboxProp
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="border-line-light text-brand-dark focus-visible:outline-brand dark:border-line-dark dark:bg-dark-card mt-0.5 size-5 rounded focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="peer sr-only"
           {...props}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid size-5 shrink-0 place-items-center rounded border transition-colors",
+            "project-checkbox-indicator border-bark-soft/70 bg-surface dark:border-sand/35 dark:bg-dark-bg",
+            "peer-checked:border-brand peer-checked:bg-brand dark:peer-checked:border-brand-light dark:peer-checked:bg-brand-light",
+            "peer-focus-visible:outline-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2",
+            "peer-disabled:opacity-60",
+            error && "border-red-600 dark:border-red-500",
+          )}
         />
         <span>{label}</span>
       </label>

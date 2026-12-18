@@ -26,7 +26,7 @@ export default function CottagesPage() {
         </div>
       </header>
 
-      <CottageGrid />
+      <CottageGrid eagerFirstImage showTitle={false} />
 
       <section id="calculator" className="bg-sand-warm dark:bg-dark-card/50 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4">

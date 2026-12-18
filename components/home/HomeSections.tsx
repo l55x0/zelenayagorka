@@ -51,18 +51,36 @@ export function RatingCard() {
   );
 }
 
-export function CottageGrid() {
+export function CottageGrid({
+  eagerFirstImage = false,
+  showTitle = true,
+}: {
+  eagerFirstImage?: boolean;
+  showTitle?: boolean;
+}) {
   const formatPrice = new Intl.NumberFormat("ru-RU");
 
   return (
-    <section id="cottages" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:py-20">
-      <RevealOnLoad>
-        <SectionTitle
-          title="Коттеджи"
-          subtitle="Выберите размещение и посмотрите подробности о каждом коттедже."
-        />
-      </RevealOnLoad>
-      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+    <section
+      id="cottages"
+      aria-label={showTitle ? undefined : "Список коттеджей"}
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:py-20"
+    >
+      {showTitle ? (
+        <RevealOnLoad>
+          <SectionTitle
+            title="Коттеджи"
+            subtitle="Выберите размещение и посмотрите подробности о каждом коттедже."
+          />
+        </RevealOnLoad>
+      ) : null}
+      <div
+        className={
+          showTitle
+            ? "mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4"
+            : "grid gap-5 md:grid-cols-2 lg:grid-cols-4"
+        }
+      >
         {cottages.map((cottage, index) => (
           <RevealOnLoad key={cottage.id} delay={index * 80} className="h-full">
             <Card className="h-full overflow-hidden !p-0">
@@ -76,10 +94,11 @@ export function CottageGrid() {
                     alt={`Внешний вид: ${cottage.name}`}
                     fill
                     sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+                    loading={eagerFirstImage && index === 0 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
                   />
                 </div>
-                <div className="p-5">
+                <div className="flex min-h-60 flex-col p-5">
                   <h3 className="text-bark dark:text-sand font-display text-lg font-bold">
                     {cottage.name}
                   </h3>
@@ -105,14 +124,6 @@ export function CottageGrid() {
           </RevealOnLoad>
         ))}
       </div>
-      <RevealOnLoad delay={220} className="mt-7">
-        <Link
-          href="/cottages"
-          className="text-brand-deep dark:text-brand-light inline-flex min-h-11 items-center gap-2 font-semibold"
-        >
-          Все коттеджи <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </RevealOnLoad>
     </section>
   );
 }

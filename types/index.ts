@@ -15,9 +15,14 @@ export type CottageImages = {
   gallery: GalleryImage[];
 };
 
+export type ServiceGalleryImage = {
+  src: string;
+  alt: string;
+};
+
 export type ServiceImages = {
   hero: string | null;
-  gallery: GalleryImage[];
+  gallery: ServiceGalleryImage[];
 };
 
 export type Cottage = {
@@ -60,6 +65,18 @@ export type Service = {
   isAvailableForBooking: boolean;
 };
 
+export type SpecialCottageOffer = {
+  cottageId: string;
+  fixedDailyPrice?: Money;
+  weekdayPrice?: Money;
+  weekendPrice?: Money;
+  priceIncreasePercent?: number;
+  minNights?: number;
+  disableDiscount?: boolean;
+  prepayPercent?: number;
+  prepayNonRefundable?: boolean;
+};
+
 export type SpecialPeriod = {
   id: string;
   title: string;
@@ -69,12 +86,15 @@ export type SpecialPeriod = {
   isMock?: boolean;
   description?: string;
   cottageIds: string[];
+  cottageOffers?: SpecialCottageOffer[];
   fixedNightlyPrice?: Money;
   weekdayPrice?: Money;
   weekendPrice?: Money;
   minNights?: number;
   disableDiscount?: boolean;
   prepayPercent?: number;
+  prepayNonRefundable?: boolean;
+  priceIncreasePercent?: number;
 };
 
 export type FaqItem = {
@@ -145,6 +165,7 @@ export type BookingSuccessResponse = {
 
 export type BookingErrorCode =
   | "method_not_allowed"
+  | "service_unavailable"
   | "unsupported_media_type"
   | "payload_too_large"
   | "invalid_json"

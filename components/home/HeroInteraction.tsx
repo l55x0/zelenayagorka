@@ -49,7 +49,7 @@ export function HeroInteraction({ children }: { children: ReactNode }) {
       ref={heroRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={resetPointerEffects}
-      className="hero-interactive relative isolate flex min-h-[85svh] items-start overflow-hidden lg:min-h-[90vh] lg:items-center"
+      className="hero-interactive relative isolate flex min-h-[85svh] items-start overflow-hidden lg:min-h-[80vh] lg:items-center"
     >
       {children}
     </section>

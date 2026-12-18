@@ -65,6 +65,10 @@ async function handleBooking(request: NextRequest): Promise<NextResponse> {
     return methodNotAllowed();
   }
 
+  if (!config.bookingFormEnabled) {
+    return errorResponse(503, "service_unavailable");
+  }
+
   try {
     assertBookingRuntimeConfig();
   } catch {

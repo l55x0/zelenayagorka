@@ -26,12 +26,15 @@ function HeroPicture({ color, mobile = false }: { color: "light" | "dark"; mobil
       <img
         src={`${src}.webp`}
         alt=""
-        width={mobile ? 750 : 1664}
-        height={mobile ? 1334 : 928}
+        width={1280}
+        height={853}
         fetchPriority="high"
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 size-full object-cover"
+        className={cn(
+          "absolute inset-0 size-full object-cover",
+          !mobile && color === "light" && "object-top",
+        )}
       />
     </picture>
   );

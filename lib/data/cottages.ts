@@ -1,4 +1,41 @@
-import type { Cottage } from "@/types";
+import type { Cottage, GalleryCategory } from "@/types";
+
+const cottageGalleryCounts: Record<string, Record<GalleryCategory, number>> = {
+  "cottage-1": { entrance: 2, bbq: 3, "floor-1": 10, "floor-2": 8 },
+  "cottage-2": { entrance: 2, bbq: 1, "floor-1": 5, "floor-2": 3 },
+  "cottage-3": { entrance: 8, bbq: 2, "floor-1": 7, "floor-2": 12 },
+  "cottage-4": { entrance: 4, bbq: 1, "floor-1": 3, "floor-2": 4 },
+};
+
+const galleryCategories: { category: GalleryCategory; filePrefix: string; altLabel: string }[] = [
+  { category: "entrance", filePrefix: "exterior", altLabel: "внешний вид" },
+  { category: "bbq", filePrefix: "bbq", altLabel: "мангальная зона" },
+  { category: "floor-1", filePrefix: "floor1", altLabel: "1 этаж" },
+  { category: "floor-2", filePrefix: "floor2", altLabel: "2 этаж" },
+];
+
+function createCottageImages(cottageId: string, cottageName: string): Cottage["images"] {
+  const counts = cottageGalleryCounts[cottageId];
+  if (!counts) {
+    throw new Error(`Не найдена конфигурация галереи коттеджа: ${cottageId}`);
+  }
+
+  const getImagePath = (prefix: string, index: number) =>
+    `/images/cottages/${cottageId}/${prefix}-${index}.webp`;
+
+  const gallery = galleryCategories.flatMap(({ category, filePrefix, altLabel }) =>
+    Array.from({ length: counts[category] }, (_, index) => ({
+      src: getImagePath(filePrefix, index + 1),
+      alt: `${cottageName}: ${altLabel}, фото ${index + 1}`,
+      category,
+    })),
+  );
+
+  return {
+    hero: getImagePath("exterior", 1),
+    gallery,
+  };
+}
 
 export const cottages: Cottage[] = [
   {
@@ -15,10 +52,7 @@ export const cottages: Cottage[] = [
     weekdayPrice: 19000,
     weekendPrice: 26000,
     deposit: 10000,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createCottageImages("cottage-1", "Коттедж №1"),
     isAvailableForBooking: true,
   },
   {
@@ -35,10 +69,7 @@ export const cottages: Cottage[] = [
     weekdayPrice: 10000,
     weekendPrice: 15000,
     deposit: 5000,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createCottageImages("cottage-2", "Коттедж №2"),
     isAvailableForBooking: true,
   },
   {
@@ -55,10 +86,7 @@ export const cottages: Cottage[] = [
     weekdayPrice: 24000,
     weekendPrice: 36000,
     deposit: 10000,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createCottageImages("cottage-3", "Коттедж №3"),
     isAvailableForBooking: true,
   },
   {
@@ -75,10 +103,7 @@ export const cottages: Cottage[] = [
     weekdayPrice: 10000,
     weekendPrice: 15000,
     deposit: 5000,
-    images: {
-      hero: null,
-      gallery: [],
-    },
+    images: createCottageImages("cottage-4", "Коттедж №4"),
     isAvailableForBooking: true,
   },
 ];
