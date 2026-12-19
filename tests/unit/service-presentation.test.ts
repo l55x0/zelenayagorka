@@ -32,6 +32,19 @@ describe("service presentation", () => {
     ]);
   });
 
+  it("formats gazebo prices per 10 hours without the package label", () => {
+    expect(getServiceRateRows(requireService("besedka"))).toEqual([
+      { label: "Будни", value: "4 000 ₽ / 10 ч" },
+      { label: "Выходные", value: "8 000 ₽ / 10 ч" },
+    ]);
+  });
+
+  it("uses a single rate for services with identical weekday and weekend prices", () => {
+    expect(getServiceRateRows(requireService("palatka"))).toEqual([
+      { label: "Стоимость", value: "5 000 ₽ / сутки" },
+    ]);
+  });
+
   it("shows request-only services without publishing a price", () => {
     const service = requireService("sup-board");
     expect(getServicePriceSummary(service)).toBe("Цена по запросу");

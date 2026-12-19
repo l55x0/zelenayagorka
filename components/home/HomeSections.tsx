@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 
 import { RevealOnLoad } from "@/components/home/RevealOnLoad";
 import { Card } from "@/components/ui/Card";
+import { CatalogCard } from "@/components/ui/CatalogCard";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { cottages } from "@/lib/data/cottages";
 import { ratingLinks } from "@/lib/data/ratings";
@@ -59,6 +59,7 @@ export function CottageGrid({
   showTitle?: boolean;
 }) {
   const formatPrice = new Intl.NumberFormat("ru-RU");
+  const formatRate = (price: number) => `${formatPrice.format(price)}\u00a0₽ / сутки`;
 
   return (
     <section
@@ -83,44 +84,28 @@ export function CottageGrid({
       >
         {cottages.map((cottage, index) => (
           <RevealOnLoad key={cottage.id} delay={index * 80} className="h-full">
-            <Card className="h-full overflow-hidden !p-0">
-              <Link
-                href={`/cottages/${cottage.slug}`}
-                className="group focus-visible:outline-brand block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <div className="bg-sand-warm dark:bg-dark-bg relative aspect-[4/3] overflow-hidden">
-                  <Image
-                    src={`/images/cottages/${cottage.slug}/exterior-1.webp`}
-                    alt={`Внешний вид: ${cottage.name}`}
-                    fill
-                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
-                    loading={eagerFirstImage && index === 0 ? "eager" : "lazy"}
-                    className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                  />
-                </div>
-                <div className="flex min-h-60 flex-col p-5">
-                  <h3 className="text-bark dark:text-sand font-display text-lg font-bold">
-                    {cottage.name}
-                  </h3>
-                  <p className="text-bark-soft dark:text-sand/75 mt-2 min-h-10 text-sm">
-                    {cottage.areaSqM || cottage.maxGuests
-                      ? [
-                          cottage.areaSqM ? `${cottage.areaSqM} м²` : null,
-                          cottage.maxGuests ? `до ${cottage.maxGuests} гостей` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")
-                      : "Характеристики уточняются"}
-                  </p>
-                  <p className="text-brand-deep dark:text-brand-light mt-4 font-semibold">
-                    от {formatPrice.format(Math.min(cottage.weekdayPrice, cottage.weekendPrice))} ₽
-                  </p>
-                  <span className="text-brand-deep dark:text-brand-light mt-4 inline-flex items-center gap-2 text-sm font-semibold">
-                    Подробнее <ArrowRight size={16} aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-            </Card>
+            <CatalogCard
+              href={`/cottages/${cottage.slug}`}
+              title={cottage.name}
+              titleId={`${cottage.id}-card-title`}
+              image={{
+                src: cottage.images.hero,
+                alt: `Внешний вид: ${cottage.name}`,
+                sizes: "(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw",
+                loading: eagerFirstImage && index === 0 ? "eager" : "lazy",
+              }}
+              maxGuests={cottage.maxGuests}
+              highlights={cottage.highlights}
+              rates={
+                cottage.weekdayPrice === cottage.weekendPrice
+                  ? [{ label: "Стоимость", value: formatRate(cottage.weekdayPrice) }]
+                  : [
+                      { label: "Будни", value: formatRate(cottage.weekdayPrice) },
+                      { label: "Выходные", value: formatRate(cottage.weekendPrice) },
+                    ]
+              }
+              highlightWeekday={cottage.weekdayPrice < cottage.weekendPrice}
+            />
           </RevealOnLoad>
         ))}
       </div>

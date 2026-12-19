@@ -11,7 +11,7 @@ const seasonLabels: Record<ServiceSeason, string> = {
 const unitLabels: Record<Service["unit"], string> = {
   hour: "час",
   day: "сутки",
-  "package-10h": "пакет (10 часов)",
+  "package-10h": "10 ч",
   request: "",
 };
 

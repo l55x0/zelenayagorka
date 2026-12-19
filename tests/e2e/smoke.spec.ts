@@ -612,6 +612,35 @@ test("calculator rows animate after selection and honor reduced motion", async (
   );
 });
 
+test("catalog cards show capacity, features, and prices and open their details", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cottages");
+
+  const cottage = page.getByRole("link", { name: "Коттедж №1", exact: true });
+  await expect(cottage.getByText(/до \d+ чел\./)).toBeVisible();
+  await expect(
+    cottage.getByRole("list", { name: "Особенности" }).getByRole("listitem"),
+  ).toHaveCount(4);
+  await expect(cottage.getByText("19 000 ₽ / сутки")).toBeVisible();
+  await expect(cottage.getByText("26 000 ₽ / сутки")).toBeVisible();
+  await expect(cottage.getByText("Подробнее")).toHaveCount(0);
+  await cottage.focus();
+  await expect(cottage).toHaveCSS("outline-width", "2px");
+  await cottage.press("Enter");
+  await expect(page).toHaveURL(/\/cottages\/cottage-1$/);
+
+  await page.goto("/services");
+  const gazebo = page.getByRole("link", { name: "Беседка", exact: true });
+  await expect(gazebo.getByText(/до \d+ чел\./)).toBeVisible();
+  await expect(gazebo.getByText("4 000 ₽ / 10 ч")).toBeVisible();
+  await expect(gazebo.getByText("8 000 ₽ / 10 ч")).toBeVisible();
+  await expect(gazebo).not.toContainText(/пакет|краткое описание|подробнее/i);
+  await gazebo.getByRole("img").click();
+  await expect(page).toHaveURL(/\/services\/besedka$/);
+});
+
 test("services catalog shows all six services and request-only pricing", async ({ page }) => {
   await page.goto("/services");
 

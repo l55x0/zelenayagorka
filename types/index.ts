@@ -36,6 +36,7 @@ export type Cottage = {
   bedrooms: number | null;
   bathrooms: number | null;
   amenities: string[];
+  highlights: string[];
   weekdayPrice: Money;
   weekendPrice: Money;
   deposit: Money;
@@ -54,6 +55,8 @@ export type Service = {
   shortDescription: string;
   description: string;
   season: ServiceSeason;
+  maxGuests: number | null;
+  highlights: string[];
   unit: ServiceUnit;
   weekdayPrice: Money | null;
   weekendPrice: Money | null;

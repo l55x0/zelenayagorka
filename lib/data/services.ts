@@ -31,6 +31,7 @@ function createServiceImages(serviceId: string, serviceName: string): Service["i
 
 export const additionalServicesId = "additional-services";
 
+// TODO: подтвердить вместимость и особенности услуг перед публикацией.
 export const services: Service[] = [
   {
     id: "banya-1",
@@ -39,6 +40,8 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "all-year",
+    maxGuests: 6,
+    highlights: ["Парная", "Комната отдыха", "У озера", "От 2 часов"],
     unit: "hour",
     weekdayPrice: 2000,
     weekendPrice: 3000,
@@ -56,6 +59,8 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "all-year",
+    maxGuests: 8,
+    highlights: ["Парная", "Комната отдыха", "У озера", "От 2 часов"],
     unit: "hour",
     weekdayPrice: 2000,
     weekendPrice: 3000,
@@ -73,6 +78,8 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "all-year",
+    maxGuests: 6,
+    highlights: ["Под открытым небом", "Подогрев воды", "От 2 часов"],
     unit: "hour",
     weekdayPrice: 2000,
     weekendPrice: 3000,
@@ -90,10 +97,12 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "summer",
+    maxGuests: 20,
+    highlights: ["У воды", "Стол и скамьи", "Мангальная зона"],
     unit: "package-10h",
     weekdayPrice: 4000,
     weekendPrice: 8000,
-    minimum: "1 пакет (10 часов)",
+    minimum: "10 часов",
     prepayment: "2 000 ₽ в будни / 4 000 ₽ в выходные",
     deposit: 0,
     priceOnRequest: false,
@@ -107,6 +116,8 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "summer",
+    maxGuests: 4,
+    highlights: ["У озера", "На природе", "От 1 суток"],
     unit: "day",
     weekdayPrice: 5000,
     weekendPrice: 5000,
@@ -124,6 +135,8 @@ export const services: Service[] = [
     shortDescription: "TODO: краткое описание от заказчика",
     description: "TODO: подробное описание от заказчика",
     season: "summer",
+    maxGuests: 1,
+    highlights: ["Прогулки по озеру", "Весло в комплекте", "Для начинающих"],
     unit: "request",
     weekdayPrice: null,
     weekendPrice: null,

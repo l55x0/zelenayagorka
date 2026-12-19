@@ -19,7 +19,7 @@ import type { Service } from "@/types";
 const serviceFormatLabels: Record<Service["unit"], string> = {
   hour: "Почасово",
   day: "Посуточно",
-  "package-10h": "Пакет на 10 часов",
+  "package-10h": "Аренда на 10 часов",
   request: "По запросу",
 };
 
