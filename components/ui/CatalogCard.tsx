@@ -96,7 +96,7 @@ export function CatalogCard({
                 )}
               >
                 <dt className="text-xs">{label}</dt>
-                <dd className="mt-0.5 text-sm tabular-nums">{value}</dd>
+                <dd className="mt-0.5 text-xs whitespace-nowrap tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>

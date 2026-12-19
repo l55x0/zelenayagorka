@@ -88,6 +88,7 @@ export default function GuestInfoPage() {
       title="Полезная информация"
       description="Частые вопросы, советы гостям и способы оплаты. Некоторые условия ещё уточняются — подтвердите их у менеджера перед поездкой."
       sections={sections}
+      showTableOfContents={false}
     >
       <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-24">
         <h2
