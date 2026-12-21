@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { assetPath } from "@/lib/assets";
 
 type LogoWordmarkProps = {
   size?: "sm" | "md" | "lg" | "hero";
@@ -16,7 +17,7 @@ const heights: Record<NonNullable<LogoWordmarkProps["size"]>, string> = {
 export function LogoWordmark({ size = "md", className, alt = "Зелёная Горка" }: LogoWordmarkProps) {
   return (
     <img
-      src="/images/brand/logo-wordmark.svg"
+      src={assetPath("/images/brand/logo-wordmark.svg")}
       alt={alt}
       width={280}
       height={80}

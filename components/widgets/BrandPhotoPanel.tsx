@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
+import { assetPath } from "@/lib/assets";
 
 type BrandPhotoPanelProps = {
   marker: string;
@@ -14,7 +15,7 @@ export function BrandPhotoPanel({ marker, caption }: BrandPhotoPanelProps) {
     >
       <div className="shadow-bark/15 ring-bark/10 relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl ring-1 dark:shadow-black/30 dark:ring-white/10">
         <Image
-          src="/images/hero/hero-light.avif"
+          src={assetPath("/images/hero/hero-light.avif")}
           alt="Деревянный коттедж среди сосен в клубе загородного отдыха «Зелёная Горка»"
           fill
           sizes="(min-width: 1024px) 44vw, (min-width: 640px) 80vw, 100vw"

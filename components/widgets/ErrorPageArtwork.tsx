@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { assetPath } from "@/lib/assets";
 import { Compass } from "lucide-react";
 
 export function ErrorPageArtwork({ status, caption }: { status: "404" | "500"; caption: string }) {
@@ -8,7 +9,7 @@ export function ErrorPageArtwork({ status, caption }: { status: "404" | "500"; c
       className="bg-dark-bg shadow-bark/15 relative order-2 mx-auto aspect-[1.2] w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl lg:order-1 dark:shadow-black/30"
     >
       <Image
-        src="/images/cottages/cottage-2/exterior-1.webp"
+        src={assetPath("/images/cottages/cottage-2/exterior-1.webp")}
         alt=""
         fill
         sizes="(min-width: 1024px) 50vw, calc(100vw - 2rem)"

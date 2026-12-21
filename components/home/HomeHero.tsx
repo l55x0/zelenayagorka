@@ -8,10 +8,11 @@ import { buttonVariants } from "@/components/ui/Button";
 import { LogoWordmark } from "@/components/widgets/LogoWordmark";
 import { site } from "@/lib/data/site";
 import { cn } from "@/lib/cn";
+import { assetPath } from "@/lib/assets";
 
 function HeroPicture({ color, mobile = false }: { color: "light" | "dark"; mobile?: boolean }) {
   const suffix = mobile ? "-mobile" : "";
-  const src = `/images/hero/hero-${color}${suffix}`;
+  const src = assetPath(`/images/hero/hero-${color}${suffix}`);
 
   return (
     <picture

@@ -65,6 +65,7 @@ const bookingErrorCodes = new Set<BookingErrorCode>([
   "email_send_failed",
   "internal_error",
 ]);
+const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 const summaryDateFormat = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",
@@ -424,6 +425,9 @@ export function BookingForm({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isDemoMode) {
+      return;
+    }
     setSubmitError("");
     setFieldErrors({});
 
@@ -990,6 +994,8 @@ export function BookingForm({
               type="submit"
               loading={isSubmitting}
               aria-label="Отправить заявку"
+              aria-describedby={isDemoMode ? "booking-demo-submit-note" : undefined}
+              disabled={isDemoMode}
               className="h-12 w-full min-w-0 px-1 text-xs sm:w-auto sm:px-4 sm:text-sm"
             >
               <span className="sm:hidden">Отправить</span>
@@ -998,6 +1004,11 @@ export function BookingForm({
             </Button>
           )}
         </div>
+        {isDemoMode ? (
+          <p id="booking-demo-submit-note" className="text-bark-soft dark:text-sand/70 text-sm">
+            Демонстрационный режим: отправка заявок отключена.
+          </p>
+        ) : null}
       </div>
     </form>
   );

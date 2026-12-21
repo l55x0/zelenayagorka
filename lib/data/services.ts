@@ -1,4 +1,5 @@
 import type { Service } from "@/types";
+import { assetPath } from "@/lib/assets";
 
 const serviceImageCounts: Record<string, number> = {
   "banya-1": 8,
@@ -15,7 +16,7 @@ function createServiceImages(serviceId: string, serviceName: string): Service["i
     throw new Error(`Не найдена конфигурация фотографий услуги: ${serviceId}`);
   }
 
-  const imagePath = (index: number) => `/images/services/${serviceId}/${index}.webp`;
+  const imagePath = (index: number) => assetPath(`/images/services/${serviceId}/${index}.webp`);
 
   return {
     hero: imagePath(1),

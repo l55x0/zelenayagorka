@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 
-import { BookingExperience } from "@/components/widgets/BookingExperience";
 import { InfoPageLayout } from "@/components/layout/InfoPageLayout";
-import { additionalServicesId, services } from "@/lib/data/services";
-import { cottages } from "@/lib/data/cottages";
+import { BookingPageExperience } from "@/components/widgets/BookingPageExperience";
 import { addUtcDays, formatDateISO, getTomorrowYekaterinburg, parseDateISO } from "@/lib/dates";
 import { config } from "@/lib/config";
 
@@ -15,43 +13,7 @@ export const metadata: Metadata = {
 
 const sections = [{ id: "booking-request", title: "Заявка" }] as const;
 
-type BookingSearchParams = Promise<{ object?: string | string[] }>;
-
-function getInitialSelection(objectParam: string | undefined) {
-  if (!objectParam) {
-    return { objectIds: [], comment: "" };
-  }
-
-  if (objectParam === additionalServicesId) {
-    return { objectIds: [additionalServicesId], comment: "" };
-  }
-
-  const cottage = cottages.find(
-    (item) => item.isAvailableForBooking && (item.id === objectParam || item.slug === objectParam),
-  );
-
-  if (cottage) {
-    return { objectIds: [cottage.id], comment: "" };
-  }
-
-  const service = services.find(
-    (item) => item.isAvailableForBooking && (item.id === objectParam || item.slug === objectParam),
-  );
-
-  if (service) {
-    return {
-      objectIds: [additionalServicesId],
-      comment: `Интересует услуга «${service.name}».`,
-    };
-  }
-
-  return { objectIds: [], comment: "" };
-}
-
-export default async function BookingPage({ searchParams }: { searchParams: BookingSearchParams }) {
-  const params = await searchParams;
-  const objectParam = Array.isArray(params.object) ? params.object[0] : params.object;
-  const initialSelection = getInitialSelection(objectParam);
+export default function BookingPage() {
   const initialCheckIn = getTomorrowYekaterinburg();
   const checkInDate = parseDateISO(initialCheckIn);
   const initialCheckOut = checkInDate ? formatDateISO(addUtcDays(checkInDate, 1)) : initialCheckIn;
@@ -68,12 +30,10 @@ export default async function BookingPage({ searchParams }: { searchParams: Book
       sections={sections}
       showTableOfContents={false}
     >
-      <BookingExperience
+      <BookingPageExperience
         enabled={config.bookingFormEnabled}
-        initialObjectIds={initialSelection.objectIds}
         initialCheckIn={initialCheckIn}
         initialCheckOut={initialCheckOut}
-        initialComment={initialSelection.comment}
       />
     </InfoPageLayout>
   );

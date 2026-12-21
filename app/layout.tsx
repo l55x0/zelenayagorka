@@ -9,6 +9,9 @@ import { Footer } from "@/components/layout/Footer";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { site } from "@/lib/data/site";
 import { cn } from "@/lib/cn";
+import { assetPath } from "@/lib/assets";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const themeInit = `
   (function () {
@@ -19,14 +22,14 @@ const themeInit = `
       document.documentElement.classList.toggle("dark", theme === "dark");
       document.documentElement.dataset.theme = theme;
 
-      if (window.location.pathname === "/") {
+      if (window.location.pathname === ${JSON.stringify(basePath + "/")}) {
         var mobileHero = window.matchMedia("(max-width: 1023px)").matches;
         var heroVariant = "hero-" + theme + (mobileHero ? "-mobile" : "");
         var heroPreload = document.createElement("link");
         heroPreload.rel = "preload";
         heroPreload.as = "image";
         heroPreload.type = "image/avif";
-        heroPreload.href = "/images/hero/" + heroVariant + ".avif";
+        heroPreload.href = ${JSON.stringify(basePath)} + "/images/hero/" + heroVariant + ".avif";
         heroPreload.setAttribute("fetchpriority", "high");
         document.head.appendChild(heroPreload);
       }
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
   },
   description:
     "Информационный сайт базы отдыха «Зелёная Горка»: коттеджи, услуги, праздничные тарифы, полезная информация, контакты и заявка.",
-  icons: { icon: "/images/brand/favicon-32.png" },
+  icons: { icon: assetPath("/images/brand/favicon-32.png") },
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,

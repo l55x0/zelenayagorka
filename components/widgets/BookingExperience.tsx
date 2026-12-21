@@ -55,6 +55,7 @@ export function BookingExperience({
             </h2>
             <Card className="p-4 sm:p-7">
               <BookingForm
+                key={`${initialObjectIds.join(",")}:${initialComment}`}
                 initialObjectIds={initialObjectIds}
                 initialCheckIn={initialCheckIn}
                 initialCheckOut={initialCheckOut}

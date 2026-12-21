@@ -10,6 +10,7 @@ import { CopyableAddress } from "@/components/widgets/CopyableAddress";
 import { ratingLinks } from "@/lib/data/ratings";
 import { site } from "@/lib/data/site";
 import { cn } from "@/lib/cn";
+import { assetPath } from "@/lib/assets";
 
 export const metadata: Metadata = {
   title: "Контакты",
@@ -119,7 +120,7 @@ export default function ContactsPage() {
             <Card className="overflow-hidden !p-0">
               <div className="bg-sand-warm dark:bg-dark-bg overflow-hidden">
                 <Image
-                  src="/images/map/map-scheme.webp"
+                  src={assetPath("/images/map/map-scheme.webp")}
                   alt="Схема расположения базы отдыха «Зелёная Горка» у озера Таватуй"
                   width={1110}
                   height={638}
@@ -135,7 +136,7 @@ export default function ContactsPage() {
                 </p>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
-                    href="/images/map/map-scheme.webp"
+                    href={assetPath("/images/map/map-scheme.webp")}
                     download="shema-proezda-zelenaya-gorka.webp"
                     className={buttonVariants({ size: "default" })}
                   >

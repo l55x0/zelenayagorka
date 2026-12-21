@@ -1,4 +1,5 @@
 import type { Cottage, GalleryCategory } from "@/types";
+import { assetPath } from "@/lib/assets";
 
 const cottageGalleryCounts: Record<string, Record<GalleryCategory, number>> = {
   "cottage-1": { entrance: 2, bbq: 3, "floor-1": 10, "floor-2": 8 },
@@ -21,7 +22,7 @@ function createCottageImages(cottageId: string, cottageName: string): Cottage["i
   }
 
   const getImagePath = (prefix: string, index: number) =>
-    `/images/cottages/${cottageId}/${prefix}-${index}.webp`;
+    assetPath(`/images/cottages/${cottageId}/${prefix}-${index}.webp`);
 
   const gallery = galleryCategories.flatMap(({ category, filePrefix, altLabel }) =>
     Array.from({ length: counts[category] }, (_, index) => ({
