@@ -19,7 +19,7 @@ export function Checkbox({ label, error, className, id, ...props }: CheckboxProp
       <label
         htmlFor={inputId}
         className={cn(
-          "text-bark dark:text-sand flex min-h-11 cursor-pointer items-start gap-3 text-sm",
+          "text-bark dark:text-sand flex min-h-11 cursor-pointer items-center gap-3 text-sm",
           className,
         )}
       >

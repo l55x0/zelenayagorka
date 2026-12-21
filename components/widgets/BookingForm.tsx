@@ -686,11 +686,11 @@ export function BookingForm({
                 );
               })}
             </div>
-            {fieldErrors.objectIds ? (
-              <p id="booking-objects-error" className="mt-2 text-sm text-red-600 dark:text-red-400">
-                {fieldErrors.objectIds}
-              </p>
-            ) : null}
+            <AnimatedMessage
+              id="booking-objects-error"
+              message={fieldErrors.objectIds}
+              className="mt-2 text-sm text-red-600 dark:text-red-400"
+            />
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -768,11 +768,11 @@ export function BookingForm({
                   <Plus className="size-4" aria-hidden="true" />
                 </Button>
               </div>
-              {fieldErrors.guests ? (
-                <p id="booking-guests-error" className="text-sm text-red-600 dark:text-red-400">
-                  {fieldErrors.guests}
-                </p>
-              ) : null}
+              <AnimatedMessage
+                id="booking-guests-error"
+                message={fieldErrors.guests}
+                className="text-sm text-red-600 dark:text-red-400"
+              />
             </div>
             <Checkbox
               label="У нас будет день рождения"
@@ -851,11 +851,11 @@ export function BookingForm({
               )}
               placeholder="Укажите пожелания или вопросы"
             />
-            {fieldErrors.comment ? (
-              <p id="booking-comment-error" className="text-sm text-red-600 dark:text-red-400">
-                {fieldErrors.comment}
-              </p>
-            ) : null}
+            <AnimatedMessage
+              id="booking-comment-error"
+              message={fieldErrors.comment}
+              className="text-sm text-red-600 dark:text-red-400"
+            />
             <p className="text-bark-soft dark:text-sand/60 text-right text-xs">
               {values.comment.length}/1000
             </p>

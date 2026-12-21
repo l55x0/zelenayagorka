@@ -55,17 +55,17 @@ export function HomeHero() {
       />
 
       <div className="hero-copy relative z-10 mx-auto w-full max-w-7xl px-4 pt-12 pb-12 sm:pt-16 sm:pb-16 lg:py-24">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl text-center sm:text-left">
           <RevealOnLoad className="mb-5">
-            <LogoWordmark size="hero" />
+            <LogoWordmark size="hero" className="mx-auto sm:mx-0" />
           </RevealOnLoad>
           <RevealOnLoad delay={90}>
-            <h1 className="text-brand-deep dark:text-sand max-w-2xl text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="text-brand-deep dark:text-sand mx-auto max-w-2xl text-4xl leading-[1.08] font-extrabold tracking-tight sm:mx-0 sm:text-5xl lg:text-6xl">
               Клуб загородного отдыха
             </h1>
           </RevealOnLoad>
           <RevealOnLoad delay={180} className="mt-5">
-            <p className="text-bark dark:text-sand/90 max-w-lg text-lg leading-relaxed sm:text-xl">
+            <p className="text-bark dark:text-sand/90 mx-auto max-w-lg text-lg leading-relaxed sm:mx-0 sm:text-xl">
               Коттеджи и отдых у озера Таватуй — в «Зелёной Горке».
             </p>
           </RevealOnLoad>
