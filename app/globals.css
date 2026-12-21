@@ -133,6 +133,22 @@ select:-webkit-autofill {
     @apply outline-brand outline-2 outline-offset-2;
   }
 
+  button:enabled:not([aria-disabled="true"]),
+  a[href]:not([aria-disabled="true"]),
+  select:enabled,
+  input:is(
+      [type="checkbox"],
+      [type="radio"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"]
+    ):enabled,
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    @apply cursor-pointer;
+  }
+
   img,
   svg,
   video {

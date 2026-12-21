@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   NO_SELECTION_WARNING,
   SPECIAL_PERIOD_WARNING,
@@ -6,6 +6,10 @@ import {
 } from "@/lib/pricing";
 
 const now = new Date(Date.UTC(2026, 9, 21, 17, 0, 0));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("pricing", () => {
   it("returns zero result when no cottage is selected", () => {
@@ -182,6 +186,24 @@ describe("pricing", () => {
     expect(result.warnings).toContain(SPECIAL_PERIOD_WARNING);
     expect(result.subtotal).toBe(26_000);
     expect(result.total).toBe(26_000);
+  });
+
+  it("includes mock special periods in the production demo build", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true");
+
+    const result = calculatePreliminaryPrice(
+      {
+        cottageIds: ["cottage-1"],
+        checkIn: "2026-12-31",
+        checkOut: "2027-01-01",
+        birthday: false,
+      },
+      { now },
+    );
+
+    expect(result.specialPeriodDetected).toBe(true);
+    expect(result.affectedCottageIds).toEqual(["cottage-1"]);
   });
 
   it("filters mock special periods out in production", () => {

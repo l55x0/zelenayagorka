@@ -11,7 +11,7 @@ const heights: Record<NonNullable<LogoWordmarkProps["size"]>, string> = {
   sm: "h-12",
   md: "h-14",
   lg: "h-16",
-  hero: "h-16 sm:h-20",
+  hero: "h-20",
 };
 
 export function LogoWordmark({ size = "md", className, alt = "Зелёная Горка" }: LogoWordmarkProps) {

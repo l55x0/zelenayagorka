@@ -12,7 +12,7 @@ type AnimatedMessageProps = {
   className?: string;
 };
 
-const EXIT_DURATION_MS = 200;
+const TRANSITION_DURATION_MS = 200;
 
 export function AnimatedMessage({
   message,
@@ -25,7 +25,8 @@ export function AnimatedMessage({
   const isVisible = visible ?? (Boolean(message) || children !== undefined);
   const activeContent = children ?? message;
   const lastContentRef = useRef<ReactNode>(activeContent);
-  const [keepContent, setKeepContent] = useState(isVisible);
+  const [isPresent, setIsPresent] = useState(isVisible);
+  const [isExpanded, setIsExpanded] = useState(isVisible);
 
   if (isVisible) {
     lastContentRef.current = activeContent;
@@ -33,17 +34,19 @@ export function AnimatedMessage({
 
   useEffect(() => {
     if (isVisible) {
-      setKeepContent(true);
-      return;
+      setIsPresent(true);
+      const frame = window.requestAnimationFrame(() => setIsExpanded(true));
+      return () => window.cancelAnimationFrame(frame);
     }
 
-    const timeout = window.setTimeout(() => setKeepContent(false), EXIT_DURATION_MS);
+    setIsExpanded(false);
+    const timeout = window.setTimeout(() => setIsPresent(false), TRANSITION_DURATION_MS);
     return () => window.clearTimeout(timeout);
   }, [isVisible]);
 
-  const displayedContent = isVisible ? activeContent : keepContent ? lastContentRef.current : null;
+  const displayedContent = isVisible ? activeContent : isPresent ? lastContentRef.current : null;
 
-  if (!isVisible && !keepContent) {
+  if (!isVisible && !isPresent) {
     return null;
   }
 
@@ -51,7 +54,7 @@ export function AnimatedMessage({
     <div
       className={cn(
         "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
-        isVisible ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
       aria-hidden={!isVisible}
     >

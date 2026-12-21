@@ -19,6 +19,51 @@ test("home page renders the main sections and controls", async ({ page }) => {
   await expect(page.getByLabel(/Переключить на/)).toBeVisible();
 });
 
+test("interactive controls use pointer cursors and center checkbox labels", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("tab", { name: "Лето" })).toHaveCSS("cursor", "pointer");
+  await expect(page.getByRole("link", { name: "Выбрать коттедж" })).toHaveCSS("cursor", "pointer");
+
+  await page.goto("/cottages/cottage-1");
+  const calculatorCottage = page
+    .locator('section[aria-labelledby="calculator-heading"] label:has(input[type="checkbox"])')
+    .first();
+  await expect(calculatorCottage).toHaveCSS("align-items", "center");
+  await expect(calculatorCottage).toHaveCSS("cursor", "pointer");
+
+  await page.goto("/booking");
+  const bookingCottage = page.locator('label:has(input[name="objectIds"][value="cottage-1"])');
+  await expect(bookingCottage).toHaveCSS("align-items", "center");
+  await expect(bookingCottage).toHaveCSS("cursor", "pointer");
+});
+
+test("hero logo, title, and description center on mobile and stay left-aligned on desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const hero = page.locator(".hero-copy");
+  const title = hero.getByRole("heading", { level: 1 });
+  const description = hero.locator("p").first();
+  const logo = hero.locator("img").first();
+  await expect(title).toHaveCSS("text-align", "center");
+  await expect(description).toHaveCSS("text-align", "center");
+  await expect(logo).toHaveCSS("height", "80px");
+
+  const [heroBox, logoBox] = await Promise.all([hero.boundingBox(), logo.boundingBox()]);
+  expect(heroBox).not.toBeNull();
+  expect(logoBox).not.toBeNull();
+  expect(
+    Math.abs(logoBox!.x + logoBox!.width / 2 - (heroBox!.x + heroBox!.width / 2)),
+  ).toBeLessThan(1);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(title).toHaveCSS("text-align", "left");
+  await expect(description).toHaveCSS("text-align", "left");
+});
+
 test("all page routes reveal content on load and disable animation for reduced motion", async ({
   page,
 }) => {
@@ -59,6 +104,47 @@ test("all page routes reveal content on load and disable animation for reduced m
     "animation-name",
     "none",
   );
+});
+
+test("booking validation errors expand smoothly", async ({ page }) => {
+  await page.goto("/booking");
+
+  const enteringAnimation = page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const form = document.querySelector("form");
+        if (!form) {
+          resolve(false);
+          return;
+        }
+
+        const observer = new MutationObserver(() => {
+          const summary = form.querySelector(":scope > .grid");
+          if (!summary) return;
+
+          observer.disconnect();
+          const timeout = window.setTimeout(() => resolve(false), 1000);
+          summary.addEventListener(
+            "transitionrun",
+            (event) => {
+              if (event instanceof TransitionEvent && event.propertyName === "grid-template-rows") {
+                window.clearTimeout(timeout);
+                resolve(true);
+              }
+            },
+            { once: true },
+          );
+        });
+
+        observer.observe(form, { childList: true, subtree: true });
+      }),
+  );
+
+  await page.getByRole("button", { name: "Этап 2: Контакты" }).click();
+  await expect(page.getByRole("alert").first()).toContainText(
+    "Выберите коттедж или дополнительную услугу.",
+  );
+  expect(await enteringAnimation).toBe(true);
 });
 
 test("booking form preselects linked objects and submits a request", async ({ page }) => {
@@ -211,8 +297,16 @@ test("booking form preserves data and shows api field errors", async ({ page }) 
     .click({ position: { x: 10, y: 10 } });
   await page.getByRole("button", { name: "Отправить заявку" }).click();
 
-  await expect(page.getByText("Укажите корректный российский номер телефона.")).toBeVisible();
-  await expect(page.getByLabel("Телефон")).toHaveValue("+7 (999) 123-45-67");
+  const phoneInput = page.getByLabel("Телефон");
+  await expect(page.getByRole("alert").first()).toContainText(
+    "Укажите корректный российский номер телефона.",
+  );
+  const phoneErrorId = await phoneInput.getAttribute("aria-describedby");
+  expect(phoneErrorId).toBeTruthy();
+  await expect(page.locator(`[id="${phoneErrorId}"]`)).toHaveText(
+    "Укажите корректный российский номер телефона.",
+  );
+  await expect(phoneInput).toHaveValue("+7 (999) 123-45-67");
 });
 
 test("booking form is replaced with contact options when the booking service is unavailable", async ({

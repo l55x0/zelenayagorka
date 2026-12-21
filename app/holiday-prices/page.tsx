@@ -21,9 +21,10 @@ const sections = [
   { id: "confirm-prices", title: "Уточнить стоимость" },
 ] as const;
 
-const isProduction = process.env.NODE_ENV === "production";
+const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const isProduction = process.env.NODE_ENV === "production" && !isDemoMode;
 const specialPeriods = getEffectiveSpecialPeriods(isProduction);
-const hasMockPeriods = !isProduction && specialPeriods.some((period) => period.isMock);
+const hasMockPeriods = specialPeriods.some((period) => period.isMock);
 const dateFormat = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",

@@ -78,7 +78,11 @@ function zeroResult(warnings: string[], nights: number): CalculatorResult {
 }
 
 function defaultIsProduction(): boolean {
-  return typeof process !== "undefined" && process.env.NODE_ENV === "production";
+  return (
+    typeof process !== "undefined" &&
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PUBLIC_DEMO_MODE !== "true"
+  );
 }
 
 export function calculatePreliminaryPrice(
